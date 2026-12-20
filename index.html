@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru" data-theme="night">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#080C22" />
+    <meta name="description" content="Дыхательные практики для спокойствия, сна, фокуса и энергии" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Breathe" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <title>Breathe</title>
+    <script>
+      // Тема до первого кадра, чтобы экран не мигал.
+      try {
+        if (JSON.parse(localStorage.getItem('breathe:settings')).theme === 'dawn') document.documentElement.dataset.theme = 'dawn'
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

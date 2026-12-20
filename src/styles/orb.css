@@ -1,0 +1,47 @@
+/* Орб: четыре палитры фаз лежат стопкой, видна одна. Анимируются только transform и opacity. */
+.orb { position: relative; width: var(--d); height: var(--d); border-radius: 50%; --fade: 0.9s; }
+.orb-scale { position: absolute; inset: 0; }
+.orb-layer { position: absolute; inset: 0; opacity: 0; transition: opacity var(--fade) ease-in-out; }
+.orb-layer[data-on='true'] { opacity: 1; }
+.orb-halo {
+  position: absolute; inset: -62%; border-radius: 50%; opacity: var(--halo-alpha);
+  background: radial-gradient(closest-side, var(--glow) 0%, color-mix(in srgb, var(--glow) 46%, transparent) 42%, color-mix(in srgb, var(--glow) 13%, transparent) 70%, transparent 100%);
+}
+.orb-body {
+  position: absolute; inset: 0; border-radius: 50%; overflow: hidden; opacity: 0.94;
+  background:
+    radial-gradient(circle at 50% 112%, color-mix(in srgb, var(--glow) 70%, transparent) 0%, transparent 52%),
+    radial-gradient(circle at 50% 40%, var(--core) 0%, var(--mid) 46%, color-mix(in oklab, var(--mid) 55%, var(--glow)) 74%, var(--glow) 100%);
+}
+.orb-light {
+  position: absolute; inset: 12%; border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--core) 78%, transparent), transparent 65%);
+  animation: orb-drift 17s ease-in-out infinite;
+}
+.orb-rim {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: radial-gradient(closest-side, transparent 92%, var(--orb-rim) 98.5%, transparent 100%);
+  opacity: 0.75; mask-image: linear-gradient(#000, rgb(0 0 0 / 0.12) 60%);
+}
+[data-phase='inhale'] { --core: var(--orb-inhale-core); --mid: var(--orb-inhale-mid); --glow: var(--orb-inhale-glow); }
+[data-phase='holdFull'] { --core: var(--orb-hold-full-core); --mid: var(--orb-hold-full-mid); --glow: var(--orb-hold-full-glow); }
+[data-phase='exhale'] { --core: var(--orb-exhale-core); --mid: var(--orb-exhale-mid); --glow: var(--orb-exhale-glow); }
+[data-phase='holdEmpty'] { --core: var(--orb-hold-empty-core); --mid: var(--orb-hold-empty-mid); --glow: var(--orb-hold-empty-glow); }
+
+.orb-lean { position: absolute; inset: 0; transition: transform 1.2s ease-in-out; }
+@keyframes orb-drift {
+  0%, 100% { transform: translate3d(-9%, -7%, 0) scale(1); }
+  33% { transform: translate3d(10%, -3%, 0) scale(1.1); }
+  66% { transform: translate3d(-2%, 10%, 0) scale(0.94); }
+}
+
+.session { --d: min(62vw, 38svh, 340px); }
+@media (orientation: landscape) and (max-height: 520px) { .session { --d: min(40vw, 56svh); } }
+.session-chrome { transition: opacity 0.9s ease; }
+.session-chrome[data-idle='true']:not(:has(:focus-visible), :hover) { opacity: 0.14; }
+
+.digit { display: inline-block; width: 0.64em; text-align: center; }
+.digit-sep { display: inline-block; width: 0.3em; text-align: center; }
+
+/* Линия практики растворяется справа. */
+.breath-line { mask-image: linear-gradient(90deg, #000 84%, transparent); }

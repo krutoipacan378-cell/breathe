@@ -1,0 +1,62 @@
+/* Токены из docs/DESIGN.md. Атрибут data-theme можно повесить на любой элемент. */
+:root, [data-theme="night"] {
+  color-scheme: dark;
+  --bg-0: #080C22; --bg-1: #1A1440; --bg-2: #0A2A38;          /* синий, фиолетовый, бирюзовый */
+  --bg-gradient: linear-gradient(168deg, var(--bg-0) 0%, var(--bg-1) 52%, var(--bg-2) 100%);
+  --aurora-1: #2A8F8C; --aurora-2: #5B43BD; --aurora-3: #2A55AE;
+  --aurora-alpha: .26;              /* потолок для центра каждого пятна, не превышать */
+  --text-primary: #EEF0FB;          /* 8.1:1 минимум */
+  --text-secondary: #C6CBE6;        /* 5.7:1 */
+  --text-muted: #B2B9DB;            /* 4.7:1 */
+  --glass-fill: rgba(31,36,84,.46);
+  --glass-fill-hover: rgba(42,48,104,.54);
+  --glass-border: rgba(214,220,255,.14);
+  --glass-highlight: rgba(255,255,255,.10);   /* inset верхняя кромка */
+  --surface-solid: #171B3D;         /* модалки, шиты */
+  --control-border: #9098C6;        /* границы полей, ≥ 3:1 */
+  --scrim: rgba(5,7,22,.64);
+  --accent-relax: #86DACB; --accent-sleep: #BDB2F8;           /* текст */
+  --accent-focus: #EBD095; --accent-energy: #F7A9BE;          /* текст */
+  --danger: #FFB4AB;
+  --button-fill: #E9ECFF; --button-text: #14183C;             /* 14.6:1 */
+  --focus-ring: #E9ECFF;
+  /* орб: core / mid / glow */
+  --orb-inhale-core: #E4FFFA;     --orb-inhale-mid: #58C9CF;     --orb-inhale-glow: #2A86C8;
+  --orb-hold-full-core: #FFF3F6;  --orb-hold-full-mid: #BFA0F2;  --orb-hold-full-glow: #7E5BDD;
+  --orb-exhale-core: #E6E6FF;     --orb-exhale-mid: #6F80E6;     --orb-exhale-glow: #4148B8;
+  --orb-hold-empty-core: #BFD0F2; --orb-hold-empty-mid: #42639F; --orb-hold-empty-glow: #223C78;
+  --orb-rim: rgba(255,255,255,.55);
+  --halo-alpha: .62;
+  --particle: 214,224,255; --particle-alpha: .34;
+  --heat-0: #23284F; --heat-1: #2C5563; --heat-2: #3C7F84; --heat-3: #5BB0A8; --heat-4: #9BE6D8;
+}
+[data-theme="dawn"] {
+  color-scheme: light;
+  --bg-0: #E3E6F6; --bg-1: #F1E4EE; --bg-2: #DDEDF0;          /* туман, розовый свет, вода */
+  --bg-gradient: linear-gradient(168deg, var(--bg-0) 0%, var(--bg-1) 52%, var(--bg-2) 100%);
+  --aurora-1: #B4E0DE; --aurora-2: #C4C0F0; --aurora-3: #F3C3CF;
+  --aurora-alpha: .50;
+  --text-primary: #25234A;          /* 9.6:1 */
+  --text-secondary: #464370;        /* 5.9:1 */
+  --text-muted: #524E7A;            /* 5.0:1 */
+  --glass-fill: rgba(255,255,255,.50);
+  --glass-fill-hover: rgba(255,255,255,.66);
+  --glass-border: rgba(255,255,255,.78);
+  --glass-highlight: rgba(255,255,255,.90);
+  --surface-solid: #F4F2FB;
+  --control-border: #6E6A9C;
+  --scrim: rgba(70,66,120,.34);
+  --accent-relax: #0B5853; --accent-sleep: #523DA6;
+  --accent-focus: #664806; --accent-energy: #96264E;
+  --danger: #96231C;
+  --button-fill: #2E2B5F; --button-text: #FFFFFF;             /* 12.9:1 */
+  --focus-ring: #2E2B5F;
+  --orb-inhale-core: #FFFFFF;     --orb-inhale-mid: #6CC9CC;     --orb-inhale-glow: #8ED3DC;
+  --orb-hold-full-core: #FFFFFF;  --orb-hold-full-mid: #C3A2EC;  --orb-hold-full-glow: #D9B6E8;
+  --orb-exhale-core: #FAFAFF;     --orb-exhale-mid: #8492E4;     --orb-exhale-glow: #AEB6F0;
+  --orb-hold-empty-core: #F0F4FF; --orb-hold-empty-mid: #8FA6CF; --orb-hold-empty-glow: #B6C5E2;
+  --orb-rim: rgba(255,255,255,.95);
+  --halo-alpha: .78;
+  --particle: 96,88,160; --particle-alpha: .20;
+  --heat-0: #D9DCEE; --heat-1: #A9D3D0; --heat-2: #6DB0AC; --heat-3: #33837F; --heat-4: #0B5853;
+}
