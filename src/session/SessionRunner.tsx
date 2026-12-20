@@ -24,10 +24,12 @@ const REDUCED_SCALE = 0.84
 
 export function SessionRunner({ practice, amount, onFinish }: Props) {
   const reduced = useReducedMotionSetting()
-  const steps = useMemo(() => buildTimeline(practice, amount).steps, [practice, amount])
+  const { steps, nominalSeconds: total } = useMemo(() => buildTimeline(practice, amount), [practice, amount])
   const orb = useRef<HTMLDivElement>(null)
   const ring = useRef<RingHandle>(null)
   const bar = useRef<HTMLDivElement>(null)
+  const holdButton = useRef<HTMLButtonElement>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
   const [soundOpen, setSoundOpen] = useState(false)
 
   const paint = useCallback((frame: Frame) => {
@@ -49,6 +51,12 @@ export function SessionRunner({ practice, amount, onFinish }: Props) {
   const idle = useIdle(3500, !paused && !countdown && !soundOpen)
   useWakeLock(!paused)
 
+  // Кнопка снизу меняется вместе с фазой; фокус клавиатуры переходит на новую.
+  useEffect(() => {
+    if (holding) holdButton.current?.focus({ preventScroll: true })
+    else if (document.activeElement === document.body) heading.current?.focus({ preventScroll: true })
+  }, [holding])
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.defaultPrevented || document.querySelector('dialog[open]')) return
@@ -57,7 +65,7 @@ export function SessionRunner({ practice, amount, onFinish }: Props) {
         stop()
       } else if (event.code === 'Space' && !event.repeat) {
         // Кнопка в фокусе сама обработает пробел.
-        if ((event.target as HTMLElement).closest('button')) return
+        if ((event.target as HTMLElement).closest('button, a, input, select, textarea')) return
         event.preventDefault()
         if (holding) release()
         else toggle()
@@ -71,7 +79,7 @@ export function SessionRunner({ practice, amount, onFinish }: Props) {
   const guidance = practice.guidance
   const cue = countdown
     ? 'Устройся поудобнее'
-    : paused
+    : paused || status === 'done'
       ? undefined
       : step.cue ?? (guidance && guidance[Math.floor((step.round - 1) / 2) % guidance.length])
   const multiRound = practice.program.length > 1
@@ -88,11 +96,14 @@ export function SessionRunner({ practice, amount, onFinish }: Props) {
       data-category={practice.category}
       onClick={holding ? release : undefined}
     >
-      <h1 className="sr-only">{practice.title}</h1>
+      <h1 ref={heading} tabIndex={-1} className="sr-only">{practice.title}</h1>
       <p role="status" className="sr-only">{announcement}</p>
 
-      <div className="absolute inset-x-0 top-0 h-[2px] bg-edge">
-        <div ref={bar} className="h-full origin-left bg-accent opacity-70" style={{ transform: 'scaleX(0)' }} />
+      <div
+        role="progressbar" aria-label="Прогресс практики" aria-valuenow={Math.round((step.nominalStart / total) * 100)}
+        className="absolute inset-x-0 top-0 h-[2px] bg-edge"
+      >
+        <div ref={bar} className="h-full origin-left bg-line opacity-80" style={{ transform: 'scaleX(0)' }} />
       </div>
 
       <div
@@ -105,7 +116,7 @@ export function SessionRunner({ practice, amount, onFinish }: Props) {
         <button type="button" className="icon-btn" aria-label="Звук" onClick={() => setSoundOpen(true)}><Icon name="sound" /></button>
       </div>
 
-      <div className="flex -translate-y-[3svh] flex-col items-center gap-[calc(var(--d)*0.13+36px)] [@media(orientation:landscape)_and_(max-height:520px)]:translate-y-0 [@media(orientation:landscape)_and_(max-height:520px)]:flex-row [@media(orientation:landscape)_and_(max-height:520px)]:gap-24">
+      <div className="flex [@media(min-height:701px)]:-translate-y-[3svh] md:translate-y-0 flex-col items-center gap-[calc(var(--d)*0.13+36px)] flat:translate-y-0 flat:flex-row flat:gap-24">
         <motion.div
           className="relative"
           initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.08 }}
@@ -141,9 +152,9 @@ export function SessionRunner({ practice, amount, onFinish }: Props) {
         </div>
       </div>
 
-      <div className="absolute inset-x-0 bottom-0 flex justify-center pb-[calc(28px+env(safe-area-inset-bottom))]">
+      <div className="absolute inset-x-0 bottom-0 flex justify-center pb-[calc(28px+env(safe-area-inset-bottom))] flat:left-auto flat:w-[56%] flat:pb-4">
         {holding ? (
-          <button type="button" className="btn btn-primary min-h-16 px-12 text-[17px]" onClick={(e) => { e.stopPropagation(); release() }}>
+          <button ref={holdButton} type="button" className="btn btn-primary min-h-16 px-12 text-[17px]" onClick={(e) => { e.stopPropagation(); release() }}>
             Вдохнуть
           </button>
         ) : (

@@ -10,7 +10,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: 'Breathe: дыхательные практики',
@@ -18,7 +18,6 @@ export default defineConfig({
         description: 'Дыхание для спокойствия, сна, фокуса и энергии',
         lang: 'ru',
         display: 'standalone',
-        orientation: 'portrait',
         start_url: './',
         scope: './',
         background_color: '#080C22',

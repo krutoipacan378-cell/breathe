@@ -30,7 +30,7 @@ export function Heatmap({ sessions }: { sessions: SessionRecord[] }) {
                 return (
                   <td
                     key={day.key}
-                    className={`p-0 ${w < WEEKS - PHONE_WEEKS ? 'hidden lg:table-cell' : ''}`}
+                    className={`p-0 ${w < WEEKS - PHONE_WEEKS ? 'hidden md:table-cell' : ''}`}
                     onPointerEnter={() => !day.future && setPicked(day)}
                     onPointerDown={() => !day.future && setPicked(day)}
                   >

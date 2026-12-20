@@ -56,7 +56,7 @@ export function BreathLine({ phases, className = '', dot = false }: Props) {
   const parts = useMemo(() => segments(phases), [phases])
   const reduced = useReducedMotionSetting()
   return (
-    <div aria-hidden className={`relative text-accent ${className}`}>
+    <div aria-hidden className={`relative text-line ${className}`}>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="breath-line h-full w-full">
         <path
           d={path(parts)} fill="none" stroke="currentColor" strokeWidth={1.6}
@@ -92,7 +92,7 @@ function Dot({ parts }: { parts: Segment[] }) {
     <span ref={ref} className="absolute left-0 top-0 opacity-0">
       <span
         className="absolute -left-5 -top-5 size-10 rounded-full opacity-60"
-        style={{ background: 'radial-gradient(closest-side, var(--accent), transparent)' }}
+        style={{ background: 'radial-gradient(closest-side, var(--line), transparent)' }}
       />
       <span className="absolute -left-[5px] -top-[5px] size-2.5 rounded-full bg-primary" />
     </span>

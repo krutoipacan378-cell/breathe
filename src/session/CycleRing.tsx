@@ -50,7 +50,7 @@ export function CycleRing({ steps, step, ref }: { steps: Step[]; step: Step; ref
         {arcs ? <path d={arcs} strokeLinecap="round" /> : <circle cx={SIZE / 2} cy={SIZE / 2} r={R} />}
       </g>
       <circle
-        ref={progress} cx={SIZE / 2} cy={SIZE / 2} r={R} fill="none" stroke="var(--accent)" strokeWidth={1.3}
+        ref={progress} cx={SIZE / 2} cy={SIZE / 2} r={R} fill="none" stroke="var(--line)" strokeWidth={1.3}
         strokeDasharray={LENGTH} strokeDashoffset={LENGTH} transform={`rotate(-90 ${SIZE / 2} ${SIZE / 2})`}
       />
       <g ref={bead} style={{ transformOrigin: '50% 50%', transformBox: 'view-box' }}>

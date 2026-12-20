@@ -44,7 +44,7 @@ function PracticeDetails({ practice }: { practice: Practice }) {
   const back = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate('/library'))
 
   return (
-    <Screen title={practice.title}>
+    <Screen title={practice.title} still>
       <div data-category={practice.category}>
         <div className="-mx-3 flex justify-between">
           <button type="button" className="icon-btn" aria-label="Назад" onClick={back}><Icon name="back" /></button>

@@ -32,7 +32,10 @@ export function Dialog({ open, onClose, title, children }: Props) {
       onClose={onClose}
       onClick={(e) => {
         e.stopPropagation()
-        if (e.target === e.currentTarget) onClose()
+        // Поля самого окна тоже дают target === dialog, поэтому сверяем координаты.
+        const box = e.currentTarget.getBoundingClientRect()
+        const outside = e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom
+        if (e.target === e.currentTarget && outside) onClose()
       }}
     >
       <h2 ref={heading} id={id} tabIndex={-1} className="title mb-5">{title}</h2>

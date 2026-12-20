@@ -1,3 +1,6 @@
+/* Куда наклонён свет: в Нади Шодхане он уходит к открытой ноздре. */
+@property --cx { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
+
 /* Орб: четыре палитры фаз лежат стопкой, видна одна. Анимируются только transform и opacity. */
 .orb { position: relative; width: var(--d); height: var(--d); border-radius: 50%; --fade: 0.9s; }
 .orb-scale { position: absolute; inset: 0; }
@@ -8,10 +11,11 @@
   background: radial-gradient(closest-side, var(--glow) 0%, color-mix(in srgb, var(--glow) 46%, transparent) 42%, color-mix(in srgb, var(--glow) 13%, transparent) 70%, transparent 100%);
 }
 .orb-body {
+  transition: --cx 1.2s ease-in-out;
   position: absolute; inset: 0; border-radius: 50%; overflow: hidden; opacity: 0.94;
   background:
     radial-gradient(circle at 50% 112%, color-mix(in srgb, var(--glow) 70%, transparent) 0%, transparent 52%),
-    radial-gradient(circle at 50% 40%, var(--core) 0%, var(--mid) 46%, color-mix(in oklab, var(--mid) 55%, var(--glow)) 74%, var(--glow) 100%);
+    radial-gradient(circle at var(--cx) 40%, var(--core) 0%, var(--mid) 46%, color-mix(in oklab, var(--mid) 55%, var(--glow)) 74%, var(--glow) 100%);
 }
 .orb-light {
   position: absolute; inset: 12%; border-radius: 50%;
@@ -36,9 +40,12 @@
 }
 
 .session { --d: min(62vw, 38svh, 340px); }
+@media (orientation: portrait) and (max-height: 700px) { .session { --d: min(54vw, 30svh); } }
 @media (orientation: landscape) and (max-height: 520px) { .session { --d: min(40vw, 56svh); } }
 .session-chrome { transition: opacity 0.9s ease; }
-.session-chrome[data-idle='true']:not(:has(:focus-visible), :hover) { opacity: 0.14; }
+.session-chrome[data-idle='true']:not(:has(:focus-visible), :hover) { opacity: 0; }
+@media (prefers-contrast: more) { .session-chrome[data-idle='true'] { opacity: 0.7 !important; } }
+[data-motion='reduced'] .session-chrome[data-idle='true'] { opacity: 0.7 !important; }
 
 .digit { display: inline-block; width: 0.64em; text-align: center; }
 .digit-sep { display: inline-block; width: 0.3em; text-align: center; }

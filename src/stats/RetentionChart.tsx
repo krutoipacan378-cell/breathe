@@ -42,13 +42,13 @@ export function RetentionChart({ points: all }: { points: RetentionPoint[] }) {
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible">
             <polyline
               points={points.map((p, i) => `${left(i)},${100 - bottom(p.best)}`).join(' ')}
-              fill="none" stroke="var(--accent)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round"
+              fill="none" stroke="var(--line)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round"
               vectorEffect="non-scaling-stroke"
             />
           </svg>
           {points.map((p, i) => (p === record || p === last || i === hover || points.length <= 8) && (
             <i
-              key={p.id} className="absolute -mb-[5px] -ml-[5px] size-2.5 rounded-full bg-accent shadow-[0_0_0_2px_var(--surface-solid)]"
+              key={p.id} className="absolute -mb-[5px] -ml-[5px] size-2.5 rounded-full bg-line shadow-[0_0_0_2px_var(--surface-solid)]"
               style={{ left: `${left(i)}%`, bottom: `${bottom(p.best)}%` }}
             />
           ))}

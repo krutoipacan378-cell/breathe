@@ -38,12 +38,14 @@ export const recipePhases = (r: Omit<CustomRecipe, 'id' | 'title' | 'cycles'>): 
     .filter((kind) => r[kind] > 0)
     .map((kind) => ({ kind, seconds: r[kind] }))
 
+const num = (n: number) => String(n).replace('.', ',')
+
 export function recipeToPractice(r: CustomRecipe): Practice {
   const parts = [
-    `${r.inhale} вдох`,
-    r.holdFull && `${r.holdFull} задержка`,
-    `${r.exhale} выдох`,
-    r.holdEmpty && `${r.holdEmpty} задержка`,
+    `${num(r.inhale)} вдох`,
+    r.holdFull && `${num(r.holdFull)} задержка`,
+    `${num(r.exhale)} выдох`,
+    r.holdEmpty && `${num(r.holdEmpty)} задержка`,
   ].filter(Boolean)
   return {
     id: r.id,

@@ -2,7 +2,7 @@ import { memo, type Ref } from 'react'
 import type { Nostril, PhaseKind } from '../engine/types'
 
 const KINDS: PhaseKind[] = ['inhale', 'holdFull', 'exhale', 'holdEmpty']
-const LEAN = { left: '-18%', right: '18%' }
+const LEAN = { left: { shift: '-18%', core: '34%' }, right: { shift: '18%', core: '66%' } }
 
 export const orbScale = (level: number) => 0.56 + 0.44 * level
 
@@ -24,14 +24,15 @@ interface Props {
 }
 
 export const Orb = memo(function Orb({ kind, fade = 0.9, nostril, scaleRef }: Props) {
+  const lean = nostril ? LEAN[nostril] : { shift: '0%', core: '50%' }
   return (
     <div aria-hidden className="orb" style={{ '--fade': `${fade}s` } as React.CSSProperties}>
       <div ref={scaleRef} className="orb-scale" style={{ transform: `scale(${orbScale(0)})` }}>
         {KINDS.map((k) => (
           <div key={k} data-phase={k} data-on={k === kind} className="orb-layer">
             <div className="orb-halo" />
-            <div className="orb-body">
-              <div className="orb-lean" style={{ transform: `translateX(${nostril ? LEAN[nostril] : '0%'})` }}>
+            <div className="orb-body" style={{ '--cx': lean.core } as React.CSSProperties}>
+              <div className="orb-lean" style={{ transform: `translateX(${lean.shift})` }}>
                 <div className="orb-light" />
               </div>
             </div>

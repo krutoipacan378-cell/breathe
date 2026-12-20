@@ -38,7 +38,7 @@ export function PracticeRow({ practice, detail }: { practice: Practice; detail?:
     >
       <span className="min-w-0 flex-1">
         <span className="name block">{practice.title}</span>
-        <span className="small num block text-secondary">{detail ?? practiceLength(practice)}</span>
+        <span className="small num mt-1 block text-secondary">{detail ?? practiceLength(practice)}</span>
       </span>
       <BreathLine phases={glyphOf(practice)} className="h-9 w-24 flex-none md:w-36" />
     </Link>

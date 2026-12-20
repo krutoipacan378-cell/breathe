@@ -27,7 +27,7 @@ export function SafetyDialog({ open, onClose, onAccept }: Props) {
   return (
     <Dialog open={open} onClose={onClose} title="Прежде чем начать">
       <ul className="grid gap-3.5">
-        {RULES.map((rule) => <li key={rule} className="border-l-2 border-control pl-4">{rule}</li>)}
+        {RULES.map((rule) => <li key={rule} className="border-edge not-first:border-t not-first:pt-3.5">{rule}</li>)}
       </ul>
       <label className="mt-6 flex min-h-12 items-center gap-3.5 font-semibold">
         <input

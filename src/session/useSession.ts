@@ -50,14 +50,14 @@ export function useSession(
   const scheduled = useRef(-1)
   const finished = useRef(false)
 
-  const finish = useCallback((completed: boolean) => {
+  const finish = useCallback(() => {
     if (finished.current) return
     finished.current = true
-    const { elapsed } = engineRef.current.tick()
+    const { elapsed, status } = engineRef.current.stop()
     audio.close()
     callbacks.current.onFinish({
       seconds: Math.round(elapsed),
-      completed,
+      completed: status === 'done',
       retentions: engineRef.current.retentions,
     })
   }, [])
@@ -74,7 +74,7 @@ export function useSession(
         audio.chime(0)
         vibrate([40, 120, 40, 120, 80])
         // Даём выдоху дозвучать, прежде чем сменить экран.
-        setTimeout(() => finish(true), 1400)
+        setTimeout(finish, 1400)
       },
     })
   })
@@ -112,6 +112,10 @@ export function useSession(
   useEffect(() => {
     audio.unlock()
     audio.open()
+    // Если страницу открыли сразу на сессии, звук разрешит первое касание.
+    const unlock = () => audio.unlock()
+    window.addEventListener('pointerdown', unlock)
+    window.addEventListener('keydown', unlock)
     breathSignal.active = true
     engine.start()
     let raf = requestAnimationFrame(function loop() {
@@ -123,6 +127,8 @@ export function useSession(
     return () => {
       cancelAnimationFrame(raf)
       clearInterval(background)
+      window.removeEventListener('pointerdown', unlock)
+      window.removeEventListener('keydown', unlock)
       breathSignal.active = false
       breathSignal.level = 0
       audio.close()
@@ -146,7 +152,5 @@ export function useSession(
     update()
   }, [engine, update])
 
-  const stop = useCallback(() => finish(false), [finish])
-
-  return { view, toggle, release, stop }
+  return { view, toggle, release, stop: finish }
 }

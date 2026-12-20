@@ -21,8 +21,10 @@ export function Home() {
   const { last, favorites } = progressStore.use()
   const find = (id: string) => practices.find((p) => p.id === id)
   const lastPractice = last && find(last.practiceId)
-  const popular = POPULAR.map(find).filter((p) => p !== undefined)
   const loved = favorites.map(find).filter((p) => p !== undefined)
+  const popular = POPULAR.map(find)
+    .filter((p) => p !== undefined)
+    .filter((p) => p !== lastPractice && !loved.includes(p))
 
   return (
     <Screen title="Breathe">
@@ -30,8 +32,8 @@ export function Home() {
         <Link to="/settings" aria-label="Настройки" className="icon-btn -mr-3"><Icon name="settings" /></Link>
       </div>
       <div className="grid gap-x-16 lg:grid-cols-[5fr_7fr]">
-        <header className="relative pt-16 lg:pt-6">
-          <div className="pointer-events-none absolute -right-[24vw] -top-2 opacity-70 [--d:46vw] md:-right-16 md:[--d:240px] lg:static lg:order-last lg:mt-36 lg:opacity-100 lg:[--d:320px]">
+        <header className="relative pt-16 flat:pt-2 lg:sticky lg:top-32 lg:self-start lg:pt-6">
+          <div className="pointer-events-none absolute -right-[24vw] -top-2 [--d:46vw] md:-top-6 md:right-0 md:[--d:190px] lg:static lg:order-last lg:mt-36 lg:[--d:320px]">
             <RestingOrb />
           </div>
           <div className="relative lg:absolute lg:top-6">
@@ -60,7 +62,7 @@ export function Home() {
 
           {last && lastPractice && (
             <section data-category={lastPractice.category}>
-              <h2 className="heading">Продолжить</h2>
+              <h2 className="text-[15px] font-medium text-secondary">Продолжить</h2>
               <PracticeRow
                 practice={lastPractice}
                 detail={practiceLength(lastPractice, isAllowedAmount(lastPractice, last.amount) ? last.amount : undefined)}
@@ -69,7 +71,7 @@ export function Home() {
           )}
 
           {loved.length > 0 && <PracticeList title="Избранное" practices={loved} />}
-          <PracticeList title="Популярное" practices={popular} />
+          {popular.length > 0 && <PracticeList title="Популярное" practices={popular} />}
         </div>
       </div>
     </Screen>
@@ -79,7 +81,7 @@ export function Home() {
 function PracticeList({ title, practices }: { title: string; practices: ReturnType<typeof usePractices> }) {
   return (
     <section>
-      <h2 className="heading mb-1">{title}</h2>
+      <h2 className="mb-1 text-[15px] font-medium text-secondary">{title}</h2>
       <ul>{practices.map((p) => <li key={p.id}><PracticeRow practice={p} /></li>)}</ul>
     </section>
   )

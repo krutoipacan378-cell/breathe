@@ -7,7 +7,7 @@ export function FavoriteButton({ id, title }: { id: string; title: string }) {
     <button
       type="button" className="icon-btn" aria-pressed={active} aria-label={`В избранном: ${title}`}
       onClick={() => toggleFavorite(id)}
-      style={active ? { color: 'var(--accent)' } : undefined}
+      style={active ? { color: 'var(--line)' } : undefined}
     >
       <Icon name="heart" filled={active} size={22} />
     </button>

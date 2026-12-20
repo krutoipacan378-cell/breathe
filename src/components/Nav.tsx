@@ -11,6 +11,8 @@ const LINKS: { to: string; label: string; icon: IconName }[] = [
 /** Снизу на телефоне, сверху на широком экране. */
 export function Nav() {
   return (
+    <>
+    <div aria-hidden className="nav-fade pointer-events-none fixed inset-x-0 bottom-0 z-[19] h-28 flat:h-20 lg:hidden" />
     <nav
       aria-label="Разделы"
       className="glass glass-blur fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-20 rounded-panel lg:inset-x-0 lg:bottom-auto lg:top-5 lg:mx-auto lg:w-[1120px]"
@@ -22,7 +24,7 @@ export function Nav() {
             <NavLink
               to={to} end={to === '/'}
               className={({ isActive }) =>
-                `small flex min-h-[54px] flex-col items-center justify-center gap-1 rounded-3xl transition-colors duration-300 lg:min-h-11 lg:px-5 lg:text-[15px] ${
+                `small flex min-h-[54px] flex-col items-center justify-center gap-1 flat:min-h-11 flat:flex-row flat:gap-2 rounded-3xl transition-colors duration-300 lg:min-h-11 lg:px-5 lg:text-[15px] ${
                   isActive ? 'bg-[var(--glass-fill-hover)] text-primary' : 'text-secondary hover:text-primary'
                 }`}
             >
@@ -36,5 +38,6 @@ export function Nav() {
         </li>
       </ul>
     </nav>
+    </>
   )
 }

@@ -91,7 +91,7 @@ export function Settings() {
         <Group title="Данные">
           <p className="text-secondary">История, свои практики и настройки хранятся только на этом устройстве.</p>
           <button type="button" className="btn btn-quiet mt-4 text-danger" onClick={() => setResetOpen(true)}>Сбросить данные</button>
-          <p role="status" className="small mt-2 min-h-5 text-secondary">{resetDone && 'Данные удалены.'}</p>
+          <p role="status" className={`small text-secondary ${resetDone ? 'mt-2' : ''}`}>{resetDone && 'Данные удалены.'}</p>
         </Group>
       </div>
 

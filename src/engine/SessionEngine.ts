@@ -98,8 +98,19 @@ export class SessionEngine {
   release() {
     if (this.status !== 'running' || !this.step.open) return
     const time = this.time
-    this.retentions.push(Math.round((time - this.stepStart) * 10) / 10)
+    this.recordHold(time)
     this.enter(this.index + 1, time)
+  }
+
+  /** Закончить практику раньше. Начатая задержка не теряется. */
+  stop(): Frame {
+    const frame = this.tick()
+    if (this.step.open && this.status !== 'done') this.recordHold(this.time)
+    return frame
+  }
+
+  private recordHold(time: number) {
+    this.retentions.push(Math.round((time - this.stepStart) * 10) / 10)
   }
 
   tick(): Frame {

@@ -7,7 +7,16 @@ import { HashRouter } from 'react-router-dom'
 import { registerSW } from 'virtual:pwa-register'
 import { App } from './App'
 
-registerSW({ immediate: true })
+// Обновление перезагружает страницу, поэтому ждём главную: сессия и форма не пострадают.
+const updateSW = registerSW({
+  onNeedRefresh() {
+    const apply = () => {
+      if (['', '#/'].includes(location.hash)) void updateSW(true)
+    }
+    apply()
+    window.addEventListener('hashchange', apply)
+  },
+})
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

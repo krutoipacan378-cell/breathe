@@ -12,10 +12,13 @@ const toneHz = (level: number) => ROOT_HZ * 2 ** ((level * RANGE_SEMITONES) / 12
 /** Громкость тона в середине фазы: выдох тише вдоха, задержка почти неслышна. */
 const PEAK = { inhale: 0.34, exhale: 0.28, holdFull: 0.1, holdEmpty: 0.045 } as const
 
-/** Глушит будущую автоматизацию и замирает на текущем значении. */
-function freeze(param: AudioParam, at: number) {
+/** Отменяет автоматизацию после момента `at` и держит значение, которое будет в этот момент. */
+function freeze(param: AudioParam, at: number, now: number) {
   if (typeof param.cancelAndHoldAtTime === 'function') {
     param.cancelAndHoldAtTime(at)
+  } else if (at - now > 0.03) {
+    // Firefox: прошлый шаг сам приходит к нужному значению ровно к `at`, его точку сохраняем.
+    param.cancelScheduledValues(at + 0.002)
   } else {
     const value = param.value
     param.cancelScheduledValues(at)
@@ -63,7 +66,7 @@ class AudioEngine {
     if (!this.graph) return
     clearTimeout(this.closing)
     const { gate, ctx } = this.graph
-    freeze(gate.gain, ctx.currentTime)
+    freeze(gate.gain, ctx.currentTime, ctx.currentTime)
     gate.gain.linearRampToValueAtTime(1, ctx.currentTime + FADE)
   }
 
@@ -71,7 +74,7 @@ class AudioEngine {
     if (!this.graph) return
     this.silenceTone()
     const { gate, ctx } = this.graph
-    freeze(gate.gain, ctx.currentTime)
+    freeze(gate.gain, ctx.currentTime, ctx.currentTime)
     gate.gain.linearRampToValueAtTime(0, ctx.currentTime + FADE)
     clearTimeout(this.closing)
     // Останавливаем контекст, чтобы не тратить батарею вне сессии.
@@ -102,7 +105,7 @@ class AudioEngine {
     const points = hold ? 2 : Math.max(8, Math.min(48, Math.round(length * 6)))
 
     for (const { osc, ratio } of toneOscillators) {
-      freeze(osc.frequency, at)
+      freeze(osc.frequency, at, ctx.currentTime)
       osc.frequency.linearRampToValueAtTime(
         toneHz(levelAt(step.from, step.to, skip / step.seconds)) * ratio,
         at + 0.04,
@@ -116,12 +119,14 @@ class AudioEngine {
 
     const gain = toneGain.gain
     const attack = Math.min(1.2, length * 0.35)
-    freeze(gain, at)
+    freeze(gain, at, ctx.currentTime)
     gain.linearRampToValueAtTime(peak, at + attack)
     if (step.open) {
       // Долгая тишина: тон медленно растворяется.
       gain.linearRampToValueAtTime(0.012, at + 12)
-    } else if (!hold) {
+    } else if (hold) {
+      gain.linearRampToValueAtTime(peak, at + length)
+    } else {
       gain.linearRampToValueAtTime(peak, at + length * 0.6)
       gain.linearRampToValueAtTime(peak * 0.4, at + length)
     }
@@ -131,8 +136,8 @@ class AudioEngine {
     if (!this.graph) return
     const { ctx, toneGain, toneOscillators } = this.graph
     const when = at ?? ctx.currentTime
-    for (const { osc } of toneOscillators) freeze(osc.frequency, when)
-    freeze(toneGain.gain, when)
+    for (const { osc } of toneOscillators) freeze(osc.frequency, when, ctx.currentTime)
+    freeze(toneGain.gain, when, ctx.currentTime)
     toneGain.gain.linearRampToValueAtTime(0, when + 0.35)
     if (at === undefined) {
       this.bursts.forEach((node) => node.stop())

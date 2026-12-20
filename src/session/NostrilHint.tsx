@@ -3,7 +3,7 @@ import type { Nostril } from '../engine/types'
 /** Две ноздри так, как их чувствует человек: левая слева. Через яркую идёт воздух. */
 export function NostrilHint({ open }: { open: Nostril }) {
   return (
-    <svg aria-hidden width="72" height="30" viewBox="0 0 72 30" className="mt-2 flex-none text-accent">
+    <svg aria-hidden width="72" height="30" viewBox="0 0 72 30" className="mt-2 flex-none text-line">
       {(['left', 'right'] as const).map((side) => {
         const left = side === 'left'
         const active = side === open

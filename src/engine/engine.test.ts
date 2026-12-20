@@ -100,6 +100,14 @@ describe('SessionEngine', () => {
     expect(engine.tick().stepElapsed).toBeCloseTo(0)
   })
 
+  it('прерванная задержка сохраняется', () => {
+    const { engine, advance } = setup('wim-hof', 30)
+    engine.start()
+    advance(3 + 30 * 3.3 + 3 + 40)
+    engine.stop()
+    expect(engine.retentions[0]).toBeCloseTo(40, 1)
+  })
+
   it('завершается точно в конце', () => {
     const { engine, advance, statuses } = setup('box', 3)
     engine.start()
