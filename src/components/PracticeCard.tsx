@@ -6,10 +6,11 @@ import { FavoriteButton } from './FavoriteButton'
 
 export const DIFFICULTY = { 1: 'Легко', 2: 'Средне', 3: 'Для опытных' } as const
 
-/** Карточка библиотеки: вместо иконки линия самого дыхания. */
+/** Карточка-пейзаж: линия дыхания лежит внизу как горизонт, над ней текст. */
 export function PracticeCard({ practice }: { practice: Practice }) {
   return (
-    <article data-category={practice.category} className="pressable glass relative flex flex-col rounded-card p-5 pb-4">
+    <article data-category={practice.category} className="pressable glass relative isolate flex w-full flex-col rounded-card p-5 pb-[84px]">
+      <Horizon practice={practice} className="h-[68px]" />
       <div className="flex items-start justify-between gap-2">
         <h3 className="name pt-1.5">
           {/* Ссылка растянута на всю карточку, сердечко лежит выше. */}
@@ -19,9 +20,8 @@ export function PracticeCard({ practice }: { practice: Practice }) {
         </h3>
         <div className="relative z-[1] -mr-2.5 -mt-1.5"><FavoriteButton id={practice.id} title={practice.title} /></div>
       </div>
-      <p className="mb-5 max-w-[30ch] text-[15px] leading-normal text-secondary">{practice.why}</p>
-      <BreathLine phases={glyphOf(practice)} className="mt-auto h-11" />
-      <p className="small num mt-4 flex justify-between text-muted">
+      <p className="mt-1 max-w-[30ch] text-[15px] leading-normal text-secondary">{practice.why}</p>
+      <p className="small num mt-auto flex justify-between pt-3 text-muted">
         <span>{practiceLength(practice)}</span>
         <span>{DIFFICULTY[practice.difficulty]}</span>
       </p>
@@ -29,7 +29,7 @@ export function PracticeCard({ practice }: { practice: Practice }) {
   )
 }
 
-/** Компактная строка для главной. */
+/** Компактная строка. */
 export function PracticeRow({ practice, detail }: { practice: Practice; detail?: string }) {
   return (
     <Link
@@ -42,5 +42,14 @@ export function PracticeRow({ practice, detail }: { practice: Practice; detail?:
       </span>
       <BreathLine phases={glyphOf(practice)} className="h-9 w-24 flex-none md:w-36" />
     </Link>
+  )
+}
+
+/** Свет категории и линия дыхания от края до края. Родителю нужны relative и isolate. */
+export function Horizon({ practice, className = '' }: { practice: Practice; className?: string }) {
+  return (
+    <div aria-hidden className="atmos -z-10">
+      <BreathLine phases={glyphOf(practice)} bleed className={`!absolute inset-x-0 bottom-0 ${className}`} />
+    </div>
   )
 }

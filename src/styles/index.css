@@ -29,6 +29,7 @@
   [data-category='relax'] { --accent: var(--accent-relax); --line: var(--line-relax); }
   [data-category='sleep'] { --accent: var(--accent-sleep); --line: var(--line-sleep); }
   [data-category='focus'] { --accent: var(--accent-focus); --line: var(--line-focus); }
+  [data-category='float'] { --accent: var(--accent-float); --line: var(--line-float); }
   [data-category='energy'] { --accent: var(--accent-energy); --line: var(--line-energy); }
   [data-category='custom'] { --accent: var(--text-secondary); --line: var(--text-secondary); }
 
@@ -76,6 +77,25 @@
   @media (hover: hover) {
     .pressable.glass:hover, .row:hover { background: var(--glass-fill-hover); }
   }
+  /* Воздух внутри карточки: свет категории поднимается снизу. */
+  .atmos { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none;
+    background:
+      radial-gradient(90% 75% at 78% 108%, color-mix(in srgb, var(--line) var(--atmos), transparent), transparent 72%),
+      radial-gradient(70% 60% at 8% 112%, color-mix(in srgb, var(--line) calc(var(--atmos) * .6), transparent), transparent 70%); }
+  /* «Улёт»: внутри карточки лежит вата. */
+  [data-category='float'] > .atmos { background:
+      radial-gradient(26% 46% at 88% 34%, color-mix(in srgb, var(--puff) 62%, transparent), transparent),
+      radial-gradient(20% 34% at 73% 46%, color-mix(in srgb, var(--puff) 56%, transparent), transparent),
+      radial-gradient(34% 40% at 96% 66%, color-mix(in srgb, var(--puff) 46%, transparent), transparent),
+      radial-gradient(100% 70% at 60% 112%, color-mix(in srgb, var(--line) var(--atmos), transparent), transparent 74%); }
+  article[data-category='float'] > .atmos { --puff: color-mix(in srgb, var(--line) 28%, transparent); background:
+      radial-gradient(70% 34% at 96% 78%, var(--puff), transparent),
+      radial-gradient(60% 30% at 40% 98%, var(--puff), transparent),
+      radial-gradient(80% 26% at 10% 88%, color-mix(in srgb, var(--puff) 70%, transparent), transparent); }
+  .atmos::after { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s;
+    background: radial-gradient(110% 90% at 60% 110%, color-mix(in srgb, var(--line) 26%, transparent), transparent 75%); }
+  @media (hover: hover) { :hover > .atmos::after { opacity: 1; } }
+  .nav-pill { background: var(--glass-fill-hover); box-shadow: inset 0 1px 0 var(--glass-highlight), inset 0 -14px 22px -14px color-mix(in srgb, var(--line) 24%, transparent); }
   .row { transition: background-color 0.32s; }
 
   .btn {

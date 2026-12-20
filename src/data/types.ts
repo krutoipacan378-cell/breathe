@@ -1,6 +1,6 @@
 import type { Block, PhaseSpec } from '../engine/types'
 
-export type CategoryId = 'relax' | 'sleep' | 'focus' | 'energy' | 'custom'
+export type CategoryId = 'relax' | 'sleep' | 'focus' | 'float' | 'energy' | 'custom'
 
 export interface Category {
   id: CategoryId
@@ -31,6 +31,8 @@ export interface Practice {
   program: Block[]
   /** Упрощённый рисунок для карточки, если программа из раундов не помещается в 24 секунды. */
   glyph?: PhaseSpec[]
+  /** Во сколько раз дыхание замедлится к концу практики: 1.8 = почти вдвое. */
+  slowdown?: number
   /** Мягкие подсказки, которые сменяются каждые несколько циклов. */
   guidance?: string[]
 }

@@ -23,13 +23,23 @@ export const loopSeconds = (blocks: Block[], amount: number) =>
 export function loopCount(practice: Practice, amount: number): number {
   const { plan, program } = practice
   if (plan.type === 'minutes') {
-    return Math.max(1, Math.round((amount * 60) / loopSeconds(program, amount)))
+    // При замедлении средний цикл длиннее первого.
+    const average = (1 + (practice.slowdown ?? 1)) / 2
+    return Math.max(1, Math.round((amount * 60) / (loopSeconds(program, amount) * average)))
   }
   return plan.type === 'breaths' ? plan.rounds : amount
 }
 
 export function estimateSeconds(practice: Practice, amount: number): number {
-  return loopSeconds(practice.program, amount) * loopCount(practice, amount)
+  return practice.slowdown
+    ? buildTimeline(practice, amount).nominalSeconds
+    : loopSeconds(practice.program, amount) * loopCount(practice, amount)
+}
+
+/** Плавно растягивает фазу от первого цикла к последнему, с шагом в полсекунды. */
+function stretch(phases: PhaseSpec[], slowdown: number, round: number, rounds: number): PhaseSpec[] {
+  const factor = 1 + (slowdown - 1) * (rounds > 1 ? (round - 1) / (rounds - 1) : 0)
+  return phases.map((p) => ({ ...p, seconds: Math.round(p.seconds * factor * 2) / 2 }))
 }
 
 /** Разворачивает программу практики в плоский список шагов. */
@@ -42,10 +52,11 @@ export function buildTimeline(practice: Practice, amount: number): Timeline {
   for (let round = 1; round <= rounds; round++) {
     for (const block of practice.program) {
       const total = repeats(block, amount)
-      const passLength = sum(block.phases)
+      const phases = practice.slowdown ? stretch(block.phases, practice.slowdown, round, rounds) : block.phases
+      const passLength = sum(phases)
       for (let pass = 0; pass < total; pass++) {
         let offset = 0
-        block.phases.forEach((phase, i) => {
+        phases.forEach((phase, i) => {
           const to = targetLevel(phase, level)
           steps.push({
             index: steps.length,

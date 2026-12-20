@@ -1,4 +1,6 @@
+import { motion } from 'framer-motion'
 import { NavLink } from 'react-router-dom'
+import { EASE, useReducedMotionSetting } from '../lib/motion'
 import { Icon, type IconName } from './Icon'
 
 const LINKS: { to: string; label: string; icon: IconName }[] = [
@@ -10,6 +12,7 @@ const LINKS: { to: string; label: string; icon: IconName }[] = [
 
 /** Снизу на телефоне, сверху на широком экране. */
 export function Nav() {
+  const reduced = useReducedMotionSetting()
   return (
     <>
     <div aria-hidden className="nav-fade pointer-events-none fixed inset-x-0 bottom-0 z-[19] h-28 flat:h-20 lg:hidden" />
@@ -24,12 +27,22 @@ export function Nav() {
             <NavLink
               to={to} end={to === '/'}
               className={({ isActive }) =>
-                `small flex min-h-[54px] flex-col items-center justify-center gap-1 flat:min-h-11 flat:flex-row flat:gap-2 rounded-3xl transition-colors duration-300 lg:min-h-11 lg:px-5 lg:text-[15px] ${
-                  isActive ? 'bg-[var(--glass-fill-hover)] text-primary' : 'text-secondary hover:text-primary'
+                `small relative isolate flex min-h-[54px] flex-col items-center justify-center gap-1 flat:min-h-11 flat:flex-row flat:gap-2 rounded-3xl transition-colors duration-300 lg:min-h-11 lg:px-5 lg:text-[15px] ${
+                  isActive ? 'text-primary' : 'text-secondary hover:text-primary'
                 }`}
             >
-              <span className="lg:hidden"><Icon name={icon} size={22} /></span>
-              {label}
+              {({ isActive }) => (
+                <>
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-pill" aria-hidden className="nav-pill absolute inset-0 -z-10 rounded-3xl"
+                      transition={{ duration: reduced ? 0 : 0.6, ease: EASE.settle }}
+                    />
+                  )}
+                  <span className="lg:hidden"><Icon name={icon} size={22} /></span>
+                  {label}
+                </>
+              )}
             </NavLink>
           </li>
         ))}

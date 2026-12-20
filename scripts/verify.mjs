@@ -4,7 +4,7 @@ import puppeteer from 'puppeteer-core'
 const BASE = process.env.BASE ?? 'http://localhost:4321/'
 const browser = await puppeteer.launch({
   executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe',
-  headless: true, args: ['--autoplay-policy=no-user-gesture-required', '--mute-audio'],
+  headless: true, args: ['--autoplay-policy=no-user-gesture-required', '--mute-audio', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'],
 })
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const page = await browser.newPage()

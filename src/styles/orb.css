@@ -27,6 +27,27 @@
   background: radial-gradient(closest-side, transparent 92%, var(--orb-rim) 98.5%, transparent 100%);
   opacity: 0.75; mask-image: linear-gradient(#000, rgb(0 0 0 / 0.12) 60%);
 }
+/* Живая поверхность на WebGL. Поле вокруг орба нужно дымке и клочьям облака. */
+.orb-matter { position: absolute; inset: -35%; }
+.orb-matter canvas { display: block; width: 100%; height: 100%; }
+.orb[data-gl] :is(.orb-body, .orb-rim) { display: none; }
+
+/* Облако без WebGL: та же сфера с тающим краем. */
+.orb[data-variant='cloud'] .orb-rim { display: none; }
+.orb[data-variant='cloud'] .orb-body { inset: -8%; mask-image: radial-gradient(closest-side, #000 42%, transparent);
+  background: radial-gradient(circle at 34% 40%, var(--core), transparent 34%), radial-gradient(circle at 66% 36%, var(--core), transparent 30%),
+    radial-gradient(circle at 52% 64%, var(--core), transparent 40%), var(--mid); }
+.orb[data-variant='cloud'] .orb-halo { inset: -80%; opacity: calc(var(--halo-alpha) * 0.7); }
+
+/* Кольцо цикла */
+.ring-track { stroke-width: 0.9; stroke-opacity: 0.45; }
+.ring-haze { stroke-width: 5; stroke-opacity: 0.1; }
+.ring-line { stroke-width: 1.3; }
+[data-category='float'] .ring-track { stroke-width: 7; stroke-opacity: 0.07; }
+[data-category='float'] .ring-haze { stroke-width: 11; stroke-opacity: 0.09; stroke-linecap: round; }
+[data-category='float'] .ring-line { stroke-width: 4.5; stroke-opacity: 0.17; stroke-linecap: round; }
+[data-category='float'] .ring-bead { r: 14px; opacity: 0.7; }
+
 [data-phase='inhale'] { --core: var(--orb-inhale-core); --mid: var(--orb-inhale-mid); --glow: var(--orb-inhale-glow); }
 [data-phase='holdFull'] { --core: var(--orb-hold-full-core); --mid: var(--orb-hold-full-mid); --glow: var(--orb-hold-full-glow); }
 [data-phase='exhale'] { --core: var(--orb-exhale-core); --mid: var(--orb-exhale-mid); --glow: var(--orb-exhale-glow); }

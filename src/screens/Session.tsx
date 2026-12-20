@@ -4,7 +4,7 @@ import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-
 import { Screen } from '../components/Screen'
 import type { Practice } from '../data/types'
 import { EASE, useReducedMotionSetting } from '../lib/motion'
-import { isAllowedAmount } from '../lib/practice'
+import { isAllowedAmount, needsSafety } from '../lib/practice'
 import { Feeling } from '../session/Feeling'
 import { SessionRunner } from '../session/SessionRunner'
 import type { SessionResult } from '../session/useSession'
@@ -20,7 +20,7 @@ export function Session() {
   const [params] = useSearchParams()
   const practice = usePractice(id)
   // Запоминаем при входе: экран не должен исчезать, пока он уходит с анимацией.
-  const [blocked] = useState(() => practice?.category === 'energy' && !settingsStore.get().safetyAccepted)
+  const [blocked] = useState(() => practice !== undefined && needsSafety(practice) && !settingsStore.get().safetyAccepted)
 
   if (!practice) return <Navigate to="/library" replace />
   if (blocked) return <Navigate to={`/practice/${practice.id}`} replace />

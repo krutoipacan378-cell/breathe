@@ -16,11 +16,14 @@ export interface RingHandle { set: (progress: number) => void }
 /** Кольцо цикла: дуги пропорциональны фазам, поэтому видно, что выдох длиннее. */
 export function CycleRing({ steps, step, ref }: { steps: Step[]; step: Step; ref: Ref<RingHandle> }) {
   const progress = useRef<SVGCircleElement>(null)
+  const haze = useRef<SVGCircleElement>(null)
   const bead = useRef<SVGGElement>(null)
 
   useImperativeHandle(ref, () => ({
     set(value) {
-      progress.current?.style.setProperty('stroke-dashoffset', String(LENGTH * (1 - value)))
+      const offset = String(LENGTH * (1 - value))
+      progress.current?.style.setProperty('stroke-dashoffset', offset)
+      haze.current?.style.setProperty('stroke-dashoffset', offset)
       bead.current?.style.setProperty('transform', `rotate(${value * 360}deg)`)
     },
   }), [])
@@ -44,17 +47,26 @@ export function CycleRing({ steps, step, ref }: { steps: Step[]; step: Step; ref
     }).join('')
   }, [steps, step])
 
+  const arc = {
+    cx: SIZE / 2, cy: SIZE / 2, r: R, fill: 'none', stroke: 'var(--line)',
+    strokeDasharray: LENGTH, strokeDashoffset: LENGTH, transform: `rotate(-90 ${SIZE / 2} ${SIZE / 2})`,
+  }
   return (
-    <svg aria-hidden viewBox={`0 0 ${SIZE} ${SIZE}`} className="absolute inset-[-13%] h-[126%] w-[126%] overflow-visible">
-      <g fill="none" stroke="var(--control-border)" strokeOpacity={0.45} strokeWidth={0.9}>
+    <svg aria-hidden viewBox={`0 0 ${SIZE} ${SIZE}`} className="cycle-ring absolute inset-[-13%] h-[126%] w-[126%] overflow-visible">
+      <radialGradient id="ring-bead">
+        <stop offset="0" stopColor="var(--text-primary)" />
+        <stop offset=".22" stopColor="var(--text-primary)" stopOpacity=".9" />
+        <stop offset=".34" stopColor="var(--line)" stopOpacity=".45" />
+        <stop offset="1" stopColor="var(--line)" stopOpacity="0" />
+      </radialGradient>
+      <g className="ring-track" fill="none" stroke="var(--control-border)">
         {arcs ? <path d={arcs} strokeLinecap="round" /> : <circle cx={SIZE / 2} cy={SIZE / 2} r={R} />}
       </g>
-      <circle
-        ref={progress} cx={SIZE / 2} cy={SIZE / 2} r={R} fill="none" stroke="var(--line)" strokeWidth={1.3}
-        strokeDasharray={LENGTH} strokeDashoffset={LENGTH} transform={`rotate(-90 ${SIZE / 2} ${SIZE / 2})`}
-      />
+      {/* Широкий прозрачный след: в «Улёте» остаётся почти только он. */}
+      <circle ref={haze} className="ring-haze" {...arc} />
+      <circle ref={progress} className="ring-line" {...arc} />
       <g ref={bead} style={{ transformOrigin: '50% 50%', transformBox: 'view-box' }}>
-        <circle cx={SIZE / 2} cy={SIZE / 2 - R} r={2.4} fill="var(--text-primary)" />
+        <circle className="ring-bead" cx={SIZE / 2} cy={SIZE / 2 - R} r={8} fill="url(#ring-bead)" />
       </g>
     </svg>
   )

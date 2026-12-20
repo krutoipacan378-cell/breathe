@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { BreathLine, glyphOf } from '../components/BreathLine'
 import { Icon } from '../components/Icon'
 import { Orb, orbScale } from '../components/Orb'
-import { PracticeRow } from '../components/PracticeCard'
+import { Horizon, PracticeCard } from '../components/PracticeCard'
 import { Screen } from '../components/Screen'
 import { MOODS, POPULAR } from '../data/practices'
 import { levelAt } from '../engine/easing'
@@ -22,6 +21,8 @@ export function Home() {
   const find = (id: string) => practices.find((p) => p.id === id)
   const lastPractice = last && find(last.practiceId)
   const loved = favorites.map(find).filter((p) => p !== undefined)
+  // Облако идёт последним: при нечётном числе настроений ему достаётся вся ширина.
+  const moods = [...MOODS.filter((m) => m.id !== 'float'), ...MOODS.filter((m) => m.id === 'float')]
   const popular = POPULAR.map(find)
     .filter((p) => p !== undefined)
     .filter((p) => p !== lastPractice && !loved.includes(p))
@@ -32,8 +33,8 @@ export function Home() {
         <Link to="/settings" aria-label="Настройки" className="icon-btn -mr-3"><Icon name="settings" /></Link>
       </div>
       <div className="grid gap-x-16 lg:grid-cols-[5fr_7fr]">
-        <header className="relative pt-16 flat:pt-2 lg:sticky lg:top-32 lg:self-start lg:pt-6">
-          <div className="pointer-events-none absolute -right-[24vw] -top-2 [--d:46vw] md:-top-6 md:right-0 md:[--d:190px] lg:static lg:order-last lg:mt-36 lg:[--d:320px]">
+        <header className="relative pt-[72px] flat:pt-2 lg:pt-6">
+          <div className="pointer-events-none absolute -right-[22vw] -top-4 [--d:56vw] md:-top-8 md:right-4 md:[--d:220px] flat:[--d:150px] lg:static lg:order-last lg:mt-32 lg:[--d:360px]">
             <RestingOrb />
           </div>
           <div className="relative lg:absolute lg:top-6">
@@ -42,47 +43,57 @@ export function Home() {
           </div>
         </header>
 
-        <div className="mt-9 grid gap-12 lg:mt-6">
-          <ul className="glass overflow-hidden rounded-panel">
-            {MOODS.map(({ id, label, practiceId }) => {
-              const practice = find(practiceId)!
-              return (
-                <li key={id} className="border-edge not-first:border-t">
-                  <Link
-                    to={`/practice/${practiceId}`} data-category={practice.category}
-                    className="row flex min-h-[76px] items-center gap-4 px-5 py-3 -outline-offset-4 md:min-h-[88px] md:px-7"
-                  >
-                    <span className="flex-1 font-display text-2xl font-medium leading-[1.1] md:text-[30px]">{label}</span>
-                    <BreathLine phases={glyphOf(practice)} className="h-9 w-20 flex-none md:w-40" />
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
+        <ul className="mt-12 grid grid-cols-2 gap-3 md:gap-4 lg:mt-6">
+          {moods.map(({ id, label, practiceId }) => {
+            const practice = find(practiceId)!
+            return (
+              <li key={id} className="grid last:odd:col-span-2">
+                <Link
+                  to={`/practice/${practiceId}`} data-category={practice.category}
+                  className="pressable glass relative isolate min-h-[136px] rounded-card p-4 md:min-h-[168px] md:p-6"
+                >
+                  <Horizon practice={practice} className="h-[58px] md:h-[76px]" />
+                  <span className="block font-display text-[25px] font-medium leading-[1.05] md:max-w-none md:text-[30px]">{label}</span>
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
 
-          {last && lastPractice && (
-            <section data-category={lastPractice.category}>
-              <h2 className="text-[15px] font-medium text-secondary">Продолжить</h2>
-              <PracticeRow
-                practice={lastPractice}
-                detail={practiceLength(lastPractice, isAllowedAmount(lastPractice, last.amount) ? last.amount : undefined)}
-              />
-            </section>
-          )}
-
-          {loved.length > 0 && <PracticeList title="Избранное" practices={loved} />}
-          {popular.length > 0 && <PracticeList title="Популярное" practices={popular} />}
-        </div>
+      <div className="mt-12 grid gap-12 lg:mt-16">
+        {last && lastPractice && (
+          <section data-category={lastPractice.category}>
+            <h2 className="heading mb-4">Продолжить</h2>
+            <Link
+              to={`/practice/${lastPractice.id}`}
+              className="pressable glass relative isolate flex min-h-[120px] items-start justify-between gap-4 rounded-card p-5 md:p-6"
+            >
+              <Horizon practice={lastPractice} className="h-14" />
+              <span className="name">{lastPractice.title}</span>
+              <span className="num pt-1 text-[15px] text-secondary">
+                {practiceLength(lastPractice, isAllowedAmount(lastPractice, last.amount) ? last.amount : undefined)}
+              </span>
+            </Link>
+          </section>
+        )}
+        {loved.length > 0 && <PracticeShelf title="Избранное" practices={loved} />}
+        {popular.length > 0 && <PracticeShelf title="Популярное" practices={popular} />}
       </div>
     </Screen>
   )
 }
 
-function PracticeList({ title, practices }: { title: string; practices: ReturnType<typeof usePractices> }) {
+/** Полка карточек: на телефоне листается вбок, на широком экране стоит сеткой. */
+function PracticeShelf({ title, practices }: { title: string; practices: ReturnType<typeof usePractices> }) {
   return (
-    <section>
-      <h2 className="mb-1 text-[15px] font-medium text-secondary">{title}</h2>
-      <ul>{practices.map((p) => <li key={p.id}><PracticeRow practice={p} /></li>)}</ul>
+    <section className="min-w-0">
+      <h2 className="heading mb-4">{title}</h2>
+      <ul className="no-scrollbar -mx-5 flex snap-x scroll-px-5 gap-3 overflow-x-auto px-5 md:-mx-10 md:scroll-px-10 md:px-10 lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-4 lg:overflow-visible lg:px-0">
+        {practices.map((p) => (
+          <li key={p.id} className="flex w-[264px] flex-none snap-start only:w-full lg:w-auto lg:only:w-auto"><PracticeCard practice={p} /></li>
+        ))}
+      </ul>
     </section>
   )
 }

@@ -7,6 +7,7 @@ import { SoundControls } from '../components/SoundControls'
 import type { Practice } from '../data/types'
 import type { Frame } from '../engine/SessionEngine'
 import { buildTimeline } from '../engine/timeline'
+import { hasSeries } from '../lib/practice'
 import { EASE, useReducedMotionSetting } from '../lib/motion'
 import { CycleRing, type RingHandle } from './CycleRing'
 import { NostrilHint } from './NostrilHint'
@@ -51,6 +52,13 @@ export function SessionRunner({ practice, amount, onFinish }: Props) {
   const idle = useIdle(3500, !paused && !countdown && !soundOpen)
   useWakeLock(!paused)
 
+  // Фон подстраивается под категорию, пока идёт сессия.
+  useEffect(() => {
+    const root = document.documentElement
+    root.dataset.mood = practice.category
+    return () => void delete root.dataset.mood
+  }, [practice.category])
+
   // Кнопка снизу меняется вместе с фазой; фокус клавиатуры переходит на новую.
   useEffect(() => {
     if (holding) holdButton.current?.focus({ preventScroll: true })
@@ -82,11 +90,11 @@ export function SessionRunner({ practice, amount, onFinish }: Props) {
     : paused || status === 'done'
       ? undefined
       : step.cue ?? (guidance && guidance[Math.floor((step.round - 1) / 2) % guidance.length])
-  const multiRound = practice.program.length > 1
+  const multiRound = hasSeries(practice)
   const fade = Math.min(0.9, step.seconds * 0.45)
 
   // Скринридеру сообщаем смену фазы, но не частые вдохи внутри серии.
-  const announcement = !countdown && !paused && step.count
+  const announcement = !countdown && !paused && step.count && step.seconds < 3
     ? `${step.rapid ? step.label : 'Глубокие вдохи'}: ${step.count.total}`
     : [label, cue].filter(Boolean).join('. ')
 
@@ -124,7 +132,7 @@ export function SessionRunner({ practice, amount, onFinish }: Props) {
           transition={{ duration: reduced ? 0.15 : 1.1, ease: EASE.settle }}
         >
           <CycleRing ref={ring} steps={steps} step={step} />
-          <Orb kind={step.kind} fade={fade} nostril={step.nostril} scaleRef={orb} />
+          <Orb variant={practice.category === 'float' ? 'cloud' : 'sphere'} kind={step.kind} fade={fade} nostril={step.nostril} scaleRef={orb} />
           <button
             type="button" tabIndex={-1} aria-hidden className="absolute inset-0 rounded-full"
             onClick={(e) => { e.stopPropagation(); if (holding) release(); else toggle() }}

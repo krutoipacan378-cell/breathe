@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'react'
+import { SKY } from '../gl/shaders'
+import { createGovernor, createSurface, tokenColor } from '../gl/surface'
 import { breathSignal } from '../lib/breathSignal'
 import { useReducedMotionSetting } from '../lib/motion'
 import { settingsStore, type Theme } from '../store/settings'
@@ -17,10 +19,94 @@ export function Background() {
           <i /><i /><i />
         </div>
       ))}
+      <Aurora reduced={reduced} />
+      <div className="haze" />
       <div className="grain" />
       {!reduced && <Particles theme={theme} />}
     </div>
   )
+}
+
+/** Насколько категория сессии подкрашивает сияние. */
+const TINT: Record<string, number> = { relax: 0.35, sleep: 0.6, focus: 0.32, float: 0.3, energy: 0.5 }
+
+/** Завесы сияния и облака. Под ними лежит CSS-небо: оно остаётся, если WebGL нет. */
+function Aurora({ reduced }: { reduced: boolean }) {
+  const host = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const box = host.current!
+    const root = document.documentElement
+    const surface = createSurface(box, SKY, () => { box.dataset.ready = 'false' })
+    if (!surface) return
+    box.dataset.ready = 'true'
+
+    // Завесы размыты по природе: трети разрешения достаточно.
+    let quality = navigator.hardwareConcurrency <= 4 ? 0.22 : 0.32
+    const resize = () => surface.resize(window.innerWidth * quality, window.innerHeight * quality)
+    const govern = createGovernor(() => {
+      if (quality <= 0.14) return
+      quality *= 0.75
+      resize()
+    })
+
+    const target = { dawn: 0, cloud: 0, tint: [0, 0, 0], strength: 0 }
+    const read = () => {
+      const mood = root.dataset.mood
+      target.dawn = root.dataset.theme === 'dawn' ? 1 : 0
+      target.cloud = mood === 'float' ? 1 : 0
+      target.strength = (mood && TINT[mood]) || 0
+      if (target.strength) target.tint = tokenColor(getComputedStyle(root), `--mood-${mood}`)
+    }
+    read()
+    const now = { ...target, level: 0.5 }
+    const begin = performance.now() - 60_000
+
+    const draw = (time: number) => surface.draw({
+      uT: reduced ? 60 : (time - begin) / 1000, uRes: [surface.canvas.width, surface.canvas.height],
+      uDawn: now.dawn, uCloud: now.cloud, uTint: now.tint, uTintK: now.strength, uLevel: now.level,
+    })
+
+    let raf = 0
+    let last = performance.now()
+    let previous = last
+    const loop = (time: number) => {
+      raf = requestAnimationFrame(loop)
+      govern(time - previous)
+      previous = time
+      if (time - last < 31) return
+      const dt = Math.min(0.1, (time - last) / 1000)
+      last = time
+      const toward = (a: number, b: number, seconds: number) => a + (b - a) * (1 - Math.exp(-dt / seconds))
+      now.dawn = toward(now.dawn, target.dawn, 0.3)
+      now.cloud = toward(now.cloud, target.cloud, target.cloud ? 5 : 1.5)
+      now.strength = toward(now.strength, target.strength, 2)
+      now.tint = now.tint.map((c, i) => toward(c, target.tint[i]!, 1))
+      now.level = toward(now.level, breathSignal.active ? breathSignal.level : 0.5, 0.9)
+      draw(time)
+    }
+    resize()
+    draw(last)
+    if (!reduced) raf = requestAnimationFrame(loop)
+
+    const onResize = () => { resize(); draw(last) }
+    window.addEventListener('resize', onResize)
+    const watch = new MutationObserver(() => {
+      read()
+      if (!reduced) return
+      Object.assign(now, target)
+      draw(last)
+    })
+    watch.observe(root, { attributeFilter: ['data-theme', 'data-mood'] })
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('resize', onResize)
+      watch.disconnect()
+      surface.destroy()
+    }
+  }, [reduced])
+
+  return <div ref={host} className="aurora" />
 }
 
 interface Particle { x: number; y: number; vx: number; vy: number; size: number; alpha: number; phase: number }

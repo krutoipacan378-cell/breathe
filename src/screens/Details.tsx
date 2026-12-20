@@ -10,7 +10,7 @@ import { SafetyDialog } from '../components/SafetyDialog'
 import { Screen } from '../components/Screen'
 import type { Practice } from '../data/types'
 import { plural } from '../lib/format'
-import { isAllowedAmount, practiceLength } from '../lib/practice'
+import { isAllowedAmount, needsSafety, practiceLength } from '../lib/practice'
 import { deleteRecipe, usePractice } from '../store/custom'
 import { progressStore } from '../store/progress'
 import { settingsStore } from '../store/settings'
@@ -34,7 +34,7 @@ function PracticeDetails({ practice }: { practice: Practice }) {
     last?.practiceId === practice.id && isAllowedAmount(practice, last.amount) ? last.amount : plan.initial,
   )
   const [safety, setSafety] = useState<'start' | 'read' | null>(null)
-  const energy = practice.category === 'energy'
+  const risky = needsSafety(practice)
 
   const begin = () => {
     // Касание есть только здесь, поэтому звук включаем до перехода.
@@ -80,7 +80,7 @@ function PracticeDetails({ practice }: { practice: Practice }) {
             <div className="dock">
               <button
                 type="button" className="btn btn-primary pointer-events-auto min-h-14 w-full text-[17px] lg:w-60"
-                onClick={() => (energy && !safetyAccepted ? setSafety('start') : begin())}
+                onClick={() => (risky && !safetyAccepted ? setSafety('start') : begin())}
               >
                 Начать
               </button>
@@ -88,7 +88,7 @@ function PracticeDetails({ practice }: { practice: Practice }) {
           </div>
 
           <div className="mt-12 grid gap-11 pb-20 lg:mt-5 lg:pb-0">
-            {energy && (
+            {risky && (
               <p className="border-l-2 border-accent pl-4">
                 Только сидя или лёжа, никогда в воде или за рулём.{' '}
                 <button type="button" className="min-h-6 underline underline-offset-4" onClick={() => setSafety('read')}>

@@ -6,6 +6,7 @@ import { buildTimeline } from '../engine/timeline'
 import type { Step } from '../engine/types'
 import { breathSignal } from '../lib/breathSignal'
 import { clock } from '../lib/format'
+import { hasSeries } from '../lib/practice'
 import { vibrate, vibratePhase } from '../lib/haptics'
 
 /** На сколько секунд вперёд ставить звук. В фоне таймеры реже, поэтому запас больше. */
@@ -63,11 +64,12 @@ export function useSession(
   }, [])
 
   const [engine] = useState(() => {
-    const rounds = practice.program.length > 1
+    const series = hasSeries(practice)
     return new SessionEngine(buildTimeline(practice, amount), {
       onStep: (step) => {
-        if (rounds && step.blockStart && step.index > 0) audio.chime(step.kind === 'inhale' ? 0 : -5)
-        if (!step.rapid && (!step.count || step.kind === 'inhale')) vibratePhase(step.kind)
+        if (series && step.blockStart && step.index > 0) audio.chime(step.kind === 'inhale' ? 0 : -5)
+        // В быстрой серии отмечаем только вдохи, иначе телефон жужжит без остановки.
+        if (!step.rapid && (!step.count || step.seconds >= 3 || step.kind === 'inhale')) vibratePhase(step.kind)
       },
       onStatus: (status) => {
         if (status !== 'done') return

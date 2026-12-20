@@ -38,7 +38,7 @@ interface Graph {
 
 class AudioEngine {
   private graph: Graph | null = null
-  private levels: Record<SoundId, number> = { tone: 0, brown: 0, ocean: 0, drone: 0 }
+  private levels: Record<SoundId, number> = { tone: 0, brown: 0, ocean: 0, drone: 0, pad: 0 }
   private closing: ReturnType<typeof setTimeout> | undefined
   private bursts = new Set<AudioScheduledSourceNode>()
 
@@ -202,7 +202,7 @@ class AudioEngine {
       node.connect(gate)
       return node
     }
-    const buses = { tone: bus('tone'), brown: bus('brown'), ocean: bus('ocean'), drone: bus('drone') }
+    const buses = { tone: bus('tone'), brown: bus('brown'), ocean: bus('ocean'), drone: bus('drone'), pad: bus('pad') }
 
     const toneGain = ctx.createGain()
     toneGain.gain.value = 0
@@ -229,6 +229,7 @@ class AudioEngine {
     loopSource(ctx, brown).connect(buses.brown)
     this.buildOcean(ctx, brown, buses.ocean)
     this.buildDrone(ctx, buses.drone)
+    this.buildPad(ctx, buses.pad)
 
     return { ctx, buses, gate, toneOscillators, toneGain, hiss: whiteNoise(ctx, 2) }
   }
@@ -259,6 +260,44 @@ class AudioEngine {
       swell.connect(sweep).connect(filter.frequency)
       swell.start()
       loopSource(ctx, white, 1, i * 2).connect(filter).connect(wave).connect(out)
+    })
+  }
+
+  /** Ватное облако: широкий аккорд, голоса медленно всплывают и тают, эхо размывает края. */
+  private buildPad(ctx: AudioContext, out: GainNode) {
+    const filter = ctx.createBiquadFilter()
+    filter.type = 'lowpass'
+    filter.frequency.value = 620
+    const echo = ctx.createDelay(2)
+    echo.delayTime.value = 0.73
+    const feedback = ctx.createGain()
+    feedback.gain.value = 0.55
+    const wet = ctx.createGain()
+    wet.gain.value = 0.5
+    filter.connect(out)
+    filter.connect(echo).connect(feedback).connect(echo)
+    echo.connect(wet).connect(out)
+
+    // ре, ля, ре, ми, ля: созвучно тону дыхания на любой его высоте
+    ;[146.83, 220, 293.66, 329.63, 440].forEach((hz, i) => {
+      const voice = ctx.createGain()
+      const level = 0.13 / (1 + i * 0.35)
+      voice.gain.value = level
+      const swell = ctx.createOscillator()
+      swell.frequency.value = 1 / (13 + i * 4.7)
+      const depth = ctx.createGain()
+      depth.gain.value = level * 0.8
+      swell.connect(depth).connect(voice.gain)
+      swell.start()
+      for (const detune of [-7, 6]) {
+        const osc = ctx.createOscillator()
+        osc.type = 'triangle'
+        osc.frequency.value = hz
+        osc.detune.value = detune
+        osc.connect(voice)
+        osc.start()
+      }
+      voice.connect(filter)
     })
   }
 

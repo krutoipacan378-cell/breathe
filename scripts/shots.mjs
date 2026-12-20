@@ -5,7 +5,7 @@ const BASE = process.env.BASE ?? 'http://localhost:4321/'
 const browser = await puppeteer.launch({
   executablePath: process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   headless: true,
-  args: ['--autoplay-policy=no-user-gesture-required', '--mute-audio', '--disable-renderer-backgrounding'],
+  args: ['--autoplay-policy=no-user-gesture-required', '--mute-audio', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-renderer-backgrounding'],
 })
 const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 const errors = []
@@ -54,7 +54,7 @@ const click = (page, text) => page.evaluate((t) => {
 }, text)
 
 const sizes = { phone: [390, 844], desktop: [1280, 860] }
-const screens = { home: '/', library: '/library', details: '/practice/wim-hof', builder: '/create', stats: '/stats', settings: '/settings' }
+const screens = { home: '/', library: '/library', details: '/practice/wim-hof', cotton: '/practice/cotton', builder: '/create', stats: '/stats', settings: '/settings' }
 const only = process.argv[2]
 for (const [device, size] of Object.entries(sizes)) {
   for (const theme of ['night', 'dawn']) {
@@ -68,6 +68,11 @@ for (const [device, size] of Object.entries(sizes)) {
       await go(page, '/session/box?amount=3')
       await wait(5600)
       await shot(page, `${device}-${theme}-session`)
+      await page.evaluate(() => localStorage.setItem('breathe:settings', JSON.stringify({ ...JSON.parse(localStorage['breathe:settings']), safetyAccepted: true })))
+      await page.reload()
+      await go(page, '/session/cotton')
+      await wait(9000)
+      await shot(page, `${device}-${theme}-float`)
     }
     await page.close()
   }

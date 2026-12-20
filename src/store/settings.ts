@@ -1,7 +1,7 @@
 import { createStore } from './createStore'
 
 export type Theme = 'night' | 'dawn'
-export type SoundId = 'tone' | 'brown' | 'ocean' | 'drone'
+export type SoundId = 'tone' | 'brown' | 'ocean' | 'drone' | 'pad'
 export interface SoundSetting {
   on: boolean
   volume: number
@@ -18,6 +18,7 @@ export interface Settings {
 
 export const SOUND_LABELS: Record<SoundId, string> = {
   tone: 'Тон дыхания',
+  pad: 'Облако',
   ocean: 'Океан',
   brown: 'Коричневый шум',
   drone: 'Низкий дрон',
@@ -29,7 +30,8 @@ const initial: Settings = {
   motion: 'system',
   sounds: {
     tone: { on: true, volume: 0.6 },
-    ocean: { on: true, volume: 0.35 },
+    pad: { on: true, volume: 0.45 },
+    ocean: { on: true, volume: 0.3 },
     brown: { on: false, volume: 0.4 },
     drone: { on: false, volume: 0.4 },
   },

@@ -34,6 +34,13 @@ describe('timeline', () => {
     }
   })
 
+  it('замедление: последний цикл длиннее первого', () => {
+    const { steps } = buildTimeline(byId('dissolve'), 10)
+    expect(steps[0]!.seconds).toBe(4)
+    expect(steps.at(-2)!.seconds).toBe(7)
+    expect(steps.every((s, i) => i < 2 || s.seconds >= steps[i - 2]!.seconds)).toBe(true)
+  })
+
   it('метод Вима Хофа: 3 раунда и 3 открытые задержки', () => {
     const { steps } = buildTimeline(byId('wim-hof'), 30)
     expect(steps.filter((s) => s.open)).toHaveLength(3)

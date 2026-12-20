@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useId, useMemo, useRef } from 'react'
 import type { Practice } from '../data/types'
 import { easeBreath } from '../engine/easing'
 import type { PhaseSpec } from '../engine/types'
@@ -49,19 +49,31 @@ interface Props {
   className?: string
   /** Показать светящуюся точку, которая идёт по линии в темпе практики. */
   dot?: boolean
+  /** Пейзаж: линия идёт от края до края. */
+  bleed?: boolean
 }
 
 /** Линия дыхания, нарисованная из фаз практики. */
-export function BreathLine({ phases, className = '', dot = false }: Props) {
+export function BreathLine({ phases, className = '', dot = false, bleed = false }: Props) {
   const parts = useMemo(() => segments(phases), [phases])
   const reduced = useReducedMotionSetting()
+  const fill = useId()
+  const line = path(parts)
   return (
     <div aria-hidden className={`relative text-line ${className}`}>
-      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="breath-line h-full w-full">
-        <path
-          d={path(parts)} fill="none" stroke="currentColor" strokeWidth={1.6}
-          strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"
-        />
+      <svg
+        viewBox={bleed ? `${PAD} 0 ${W - PAD * 2} ${H}` : `0 0 ${W} ${H}`} preserveAspectRatio="none"
+        className={`h-full w-full ${bleed ? '' : 'breath-line'}`}
+      >
+        <linearGradient id={fill} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0" stopColor="currentColor" style={{ stopOpacity: 'var(--line-fill)' }} />
+          <stop offset="1" stopColor="currentColor" stopOpacity={0} />
+        </linearGradient>
+        <path d={`${line}V${H}H${PAD}Z`} fill={`url(#${fill})`} />
+        <g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+          <path d={line} strokeWidth={7} strokeOpacity={0.1} vectorEffect="non-scaling-stroke" />
+          <path d={line} strokeWidth={1.6} vectorEffect="non-scaling-stroke" />
+        </g>
       </svg>
       {dot && !reduced && <Dot parts={parts} />}
     </div>
