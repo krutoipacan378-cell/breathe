@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { BreathLine } from '../components/BreathLine'
 import { Screen } from '../components/Screen'
+import { EffectCard } from '../features/EffectCard'
 import { Stepper } from '../components/Stepper'
 import { clock } from '../lib/format'
 import { customStore, recipePhases, saveRecipe, type CustomRecipe } from '../store/custom'
@@ -27,6 +28,7 @@ export function Builder() {
     () => recipePhases({ inhale, holdFull, exhale, holdEmpty }),
     [inhale, holdFull, exhale, holdEmpty],
   )
+  const rhythm = useMemo(() => ({ inhale, holdFull, exhale, holdEmpty }), [inhale, holdFull, exhale, holdEmpty])
   const total = (inhale + holdFull + exhale + holdEmpty) * cycles
   const patch = (change: Partial<CustomRecipe>) => setRecipe((r) => ({ ...r, ...change }))
 
@@ -47,6 +49,7 @@ export function Builder() {
           <p className="mt-2 text-secondary">Собери ритм под себя.</p>
           <BreathLine phases={phases} dot className="mt-8 h-28" />
           <p role="status" className="num mt-5 text-secondary">Вся практика: {clock(total)}</p>
+          <div className="mt-6 hidden lg:block"><EffectCard rhythm={rhythm} /></div>
         </div>
 
         <div className="mt-8 lg:mt-5">
@@ -59,6 +62,7 @@ export function Builder() {
             ))}
             <Stepper label="Циклов" min={1} max={200} step={1} value={cycles} onChange={(value) => patch({ cycles: value })} />
           </div>
+          <div className="mt-6 lg:hidden"><EffectCard rhythm={rhythm} /></div>
           {holdFull + holdEmpty > 20 && (
             <p className="mt-4 text-secondary">Задержки долгие. Делай это только сидя или лёжа и не терпи через силу.</p>
           )}
