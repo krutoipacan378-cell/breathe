@@ -15,6 +15,15 @@ import { deleteRecipe, usePractice } from '../store/custom'
 import { progressStore } from '../store/progress'
 import { settingsStore } from '../store/settings'
 import { NotFound } from './NotFound'
+import { EffectCard } from '../features/EffectCard'
+import type { Rhythm } from '../lib/effect'
+
+/** Ритм своей практики для оценки эффекта. */
+const rhythmOf = (practice: Practice): Rhythm => {
+  const r: Rhythm = { inhale: 0, holdFull: 0, exhale: 0, holdEmpty: 0 }
+  for (const phase of practice.program[0]?.phases ?? []) if (phase.kind in r) r[phase.kind as keyof Rhythm] += phase.seconds
+  return r
+}
 
 export function Details() {
   const found = usePractice(useParams().id)
@@ -96,6 +105,7 @@ function PracticeDetails({ practice }: { practice: Practice }) {
                 </button>
               </p>
             )}
+            {practice.category === 'custom' && <EffectCard rhythm={rhythmOf(practice)} />}
             <section>
               <h2 className="heading mb-4">Как делать</h2>
               <ol className="grid gap-4">
