@@ -45,9 +45,12 @@ export function Builder() {
         onSubmit={(e) => { e.preventDefault(); save() }}
       >
         <div className="pt-4 lg:sticky lg:top-32 lg:self-start lg:pt-6">
-          <h1 className="title">{existing ? 'Изменить практику' : 'Своя практика'}</h1>
-          <p className="mt-2 text-secondary">Собери ритм под себя.</p>
-          <BreathLine phases={phases} dot className="mt-8 h-28" />
+          <div className="window glass relative isolate overflow-hidden rounded-panel px-6 pt-7 md:px-8 md:pt-9">
+            <span aria-hidden className="atmos -z-10" />
+            <h1 className="cover-title">{existing ? 'Изменить практику' : 'Своя практика'}</h1>
+            <p className="mt-3 text-secondary">Собери ритм под себя.</p>
+            <BreathLine phases={phases} dot bleed className="-mx-6 mt-8 h-28 md:-mx-8" />
+          </div>
           <p role="status" className="num mt-5 text-secondary">Вся практика: {clock(total)}</p>
           <div className="mt-6 hidden lg:block"><EffectCard rhythm={rhythm} /></div>
         </div>

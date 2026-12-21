@@ -39,7 +39,7 @@ export function Library() {
 
   return (
     <Screen title="Практики">
-      <h1 className="title pt-4 lg:pt-6">Практики</h1>
+      <h1 className="cover-title pt-4 lg:pt-6">Практики</h1>
       <div
         role="group" aria-label="Категория"
         className="no-scrollbar sticky top-0 z-10 -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 py-3 md:-mx-10 md:px-10 lg:static lg:mx-0 lg:px-0"
@@ -59,8 +59,8 @@ export function Library() {
       <p role="status" className="sr-only">Практик: {count}</p>
 
       {groups.map((group) => (
-        <section key={group.id} className="mt-7 first-of-type:mt-5">
-          {group.title && <h2 className="heading mb-4">{group.title}</h2>}
+        <section key={group.id} data-category={group.id === 'all' || group.id === 'favorites' ? undefined : group.id} className="mt-9 first-of-type:mt-5">
+          {group.title && <h2 className="heading mb-4 flex items-center gap-3"><i aria-hidden className="cat-dot" />{group.title}</h2>}
           {group.items.length > 0 ? <Grid items={group.items} /> : (
             <div className="py-12">
               <p className="max-w-[36ch] text-secondary">{EMPTY[group.id]}</p>

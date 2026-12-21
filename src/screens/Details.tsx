@@ -8,6 +8,7 @@ import { DIFFICULTY } from '../components/PracticeCard'
 import { RadioChips } from '../components/RadioChips'
 import { SafetyDialog } from '../components/SafetyDialog'
 import { Screen } from '../components/Screen'
+import { CATEGORIES } from '../data/practices'
 import type { Practice } from '../data/types'
 import { plural } from '../lib/format'
 import { isAllowedAmount, needsSafety, practiceLength } from '../lib/practice'
@@ -67,9 +68,16 @@ function PracticeDetails({ practice }: { practice: Practice }) {
 
         <div className="grid gap-x-20 lg:mt-6 lg:grid-cols-[5fr_6fr]">
           <div className="lg:sticky lg:top-32 lg:self-start">
-            <h1 className="title mt-4">{practice.title}</h1>
-            <p className="mt-2 max-w-[34ch] text-[17px] text-secondary">{practice.why}</p>
-            <BreathLine phases={glyphOf(practice)} dot className="my-8 h-28" />
+            {/* Обложка: окно в небо категории, крупный заголовок и линия ритма как горизонт. */}
+            <div data-category={practice.category} className="window glass relative isolate mb-8 mt-3 overflow-hidden rounded-panel px-6 pt-7 md:px-8 md:pt-9">
+              <span aria-hidden className="atmos -z-10" />
+              <p className="small tracking-[0.16em] text-secondary uppercase">
+                {CATEGORIES.find((c) => c.id === practice.category)?.title ?? 'Моя практика'}
+              </p>
+              <h1 className="cover-title mt-3">{practice.title}</h1>
+              <p className="mt-3 max-w-[34ch] text-[17px] text-secondary">{practice.why}</p>
+              <BreathLine phases={glyphOf(practice)} dot bleed className="-mx-6 mt-8 h-28 md:-mx-8" />
+            </div>
 
             {plan.type === 'cycles' ? (
               <p className="num text-secondary">

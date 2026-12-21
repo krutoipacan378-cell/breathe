@@ -80,3 +80,33 @@
 
 /* Линия практики растворяется справа. */
 .breath-line { mask-image: linear-gradient(90deg, #000 84%, transparent); }
+
+/* Версия 4. Корона: мягкие лучи от края орба, медленно поворачиваются. Только на главной и в сессии. */
+.orb-corona { display: none; position: absolute; inset: -105%; border-radius: 50%; pointer-events: none; opacity: 0.42;
+  background: conic-gradient(from 10deg,
+    color-mix(in srgb, var(--core) 80%, transparent) 0deg, transparent 13deg, color-mix(in srgb, var(--mid) 70%, transparent) 27deg, transparent 41deg,
+    transparent 58deg, color-mix(in srgb, var(--core) 70%, transparent) 66deg, transparent 84deg, color-mix(in srgb, var(--mid) 60%, transparent) 101deg, transparent 112deg,
+    color-mix(in srgb, var(--core) 75%, transparent) 139deg, transparent 151deg, transparent 172deg, color-mix(in srgb, var(--mid) 70%, transparent) 190deg, transparent 206deg,
+    color-mix(in srgb, var(--core) 65%, transparent) 228deg, transparent 241deg, color-mix(in srgb, var(--mid) 62%, transparent) 262deg, transparent 280deg,
+    transparent 300deg, color-mix(in srgb, var(--core) 78%, transparent) 318deg, transparent 333deg, color-mix(in srgb, var(--core) 80%, transparent) 360deg);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 42%, #000 47%, rgb(0 0 0 / 0.25) 66%, transparent 92%);
+  mask-image: radial-gradient(closest-side, transparent 42%, #000 47%, rgb(0 0 0 / 0.25) 66%, transparent 92%);
+  animation: corona-turn 180s linear infinite; will-change: transform; }
+.orb-corona.is-back { animation-direction: reverse; animation-duration: 260s; opacity: 0.26; inset: -140%; }
+@keyframes corona-turn { to { transform: rotate(1turn); } }
+/* Хроматическая кайма: свет на краю чуть расслаивается, как в линзе. */
+.orb-chroma { display: none; position: absolute; inset: -2.5%; border-radius: 50%; pointer-events: none; opacity: 0.55;
+  background:
+    radial-gradient(closest-side at 47% 50%, transparent 93%, rgb(90 220 255 / 0.55) 97%, transparent 100%),
+    radial-gradient(closest-side at 53% 50%, transparent 93%, rgb(255 120 220 / 0.45) 97%, transparent 100%); }
+:is(.session, .hero-orb) :is(.orb-corona, .orb-chroma) { display: block; }
+/* На главной орб стоит рядом с текстом: дальняя корона только в сессии. */
+.hero-orb .orb-corona.is-back { display: none; }
+.hero-orb .orb-corona { opacity: 0.45; inset: -80%; }
+.orb[data-variant='cloud'] :is(.orb-corona, .orb-chroma) { display: none !important; }
+[data-theme='dawn'] .orb-chroma { opacity: 0.35; }
+
+/* Сессия: подпись фазы дышит вместе с орбом (--breath ставит фон). */
+.session p.font-display { transform: scale(calc(0.95 + var(--breath, 0.5) * 0.07));
+  text-shadow: 0 0 calc(8px + var(--breath, 0.5) * 26px) color-mix(in srgb, var(--line) 55%, transparent); }
+[data-motion='reduced'] .session p.font-display { transform: none; }

@@ -42,6 +42,9 @@ export const Orb = memo(function Orb({ kind, fade = 0.9, nostril, scaleRef, vari
   if (wave.kind !== kind) setWave({ kind, count: wave.count + 1 })
   return (
     <div aria-hidden className="orb" data-variant={variant} style={{ '--fade': `${fade}s` } as React.CSSProperties}>
+      {/* Корона одна на орб и не масштабируется с дыханием: дешевле и спокойнее. */}
+      <div data-phase={kind} className="orb-corona is-back" />
+      <div data-phase={kind} className="orb-corona" />
       <div ref={scaleRef} className="orb-scale" style={{ transform: `scale(${orbScale(0)})` }}>
         {KINDS.map((k) => (
           <div key={k} data-phase={k} data-on={k === kind} className="orb-layer">
@@ -55,6 +58,7 @@ export const Orb = memo(function Orb({ kind, fade = 0.9, nostril, scaleRef, vari
             <div className="orb-rim" />
           </div>
         ))}
+        <div data-phase={kind} className="orb-chroma" />
         {wave.count > 0 && <span key={wave.count} aria-hidden data-phase={kind} className="orb-ripple" />}
         <Matter key={variant} kind={kind} fade={fade} lean={lean.x} variant={variant} />
       </div>

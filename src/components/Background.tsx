@@ -92,6 +92,7 @@ function Aurora({ reduced }: { reduced: boolean }) {
     }
 
     let raf = 0
+    let lookX = 0
     let last = performance.now()
     let previous = last
     const loop = (time: number) => {
@@ -109,6 +110,11 @@ function Aurora({ reduced }: { reduced: boolean }) {
       now.level = toward(now.level, breathSignal.active ? breathSignal.level : 0.5, 0.9)
       now.deep = toward(now.deep, target.deep, 2)
       const look = readPointer()
+      // Кромки стекла ловят свет с той стороны, куда смотрит человек. Обновляем редко: это стиль всей страницы.
+      if (Math.abs(look.x - lookX) > 0.04) {
+        lookX = look.x
+        root.style.setProperty('--look-x', lookX.toFixed(2))
+      }
       box.style.transform = `translate3d(${-look.x * PARALLAX.sky}px, ${-look.y * PARALLAX.sky}px, 0)`
       draw(time)
     }
@@ -136,7 +142,7 @@ function Aurora({ reduced }: { reduced: boolean }) {
   return <div ref={host} className="aurora" />
 }
 
-interface Particle { x: number; y: number; vx: number; vy: number; size: number; alpha: number; phase: number }
+interface Particle { x: number; y: number; vx: number; vy: number; size: number; alpha: number; phase: number; z: number }
 
 function Particles({ theme }: { theme: Theme }) {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -173,11 +179,13 @@ function Particles({ theme }: { theme: Theme }) {
     resize()
     const particles: Particle[] = Array.from({ length: count }, () => {
       const angle = Math.random() * Math.PI * 2
-      const speed = 4 + Math.random() * 6
+      // Глубина: ближние пылинки крупнее, мягче и быстрее уходят в параллакс.
+      const z = Math.random() ** 2.2
+      const speed = (4 + Math.random() * 6) * (0.7 + z)
       return {
         x: Math.random() * w, y: Math.random() * h,
         vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 2,
-        size: 2 + Math.random() * 4, alpha: 0.35 + Math.random() * 0.65, phase: Math.random() * 6,
+        size: 2 + Math.random() * 3 + z * 9, alpha: (0.35 + Math.random() * 0.65) * (1 - z * 0.55), phase: Math.random() * 6, z,
       }
     })
 
@@ -185,6 +193,7 @@ function Particles({ theme }: { theme: Theme }) {
     let last = performance.now()
     let push = 0
     let stream = 0
+    let session: HTMLElement | null = null
     let previousLevel = 0
     const draw = (now: number) => {
       raf = requestAnimationFrame(draw)
@@ -199,6 +208,11 @@ function Particles({ theme }: { theme: Theme }) {
       stream += (flow - stream) * Math.min(1, dt / 0.4)
       const look = readPointer()
       canvas.style.transform = `translate3d(${-look.x * PARALLAX.dust}px, ${-look.y * PARALLAX.dust}px, 0)`
+      if (breathSignal.active) {
+        session ??= document.querySelector<HTMLElement>('.session')
+        if (session && !session.isConnected) session = document.querySelector<HTMLElement>('.session')
+        session?.style.setProperty('--breath', breathSignal.level.toFixed(3))
+      } else session = null
       const cx = w / 2
       const cy = h * 0.44
       const core = Math.min(w, h) * 0.12
@@ -226,8 +240,8 @@ function Particles({ theme }: { theme: Theme }) {
         ctx.globalAlpha = Math.min(1, strength * lift * p.alpha * fade * (0.7 + 0.3 * Math.sin(now / 2600 + p.phase)))
         ctx.drawImage(
           sprite,
-          p.x + (dx / distance) * push - p.size,
-          p.y + (dy / distance) * push - p.size,
+          p.x + (dx / distance) * push * (1 + p.z) - look.x * p.z * 40 - p.size,
+          p.y + (dy / distance) * push * (1 + p.z) - look.y * p.z * 40 - p.size,
           p.size * 2, p.size * 2,
         )
       }

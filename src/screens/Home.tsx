@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon } from '../components/Icon'
 import { Orb, orbScale } from '../components/Orb'
@@ -43,21 +43,33 @@ export function Home() {
         <Link to="/settings" aria-label="Настройки" className="icon-btn -mr-3"><Icon name="settings" /></Link>
       </div>
       <div className={`grid gap-x-16 lg:grid-cols-[5fr_7fr] ${intro ? 'intro' : ''}`}>
-        <header className="relative pt-[72px] flat:pt-2 lg:pt-6">
-          <div className="pointer-events-none absolute -right-[30vw] -top-8 [--d:56vw] md:-top-8 md:right-4 md:[--d:220px] flat:[--d:150px] lg:static lg:order-last lg:mt-32 lg:[--d:360px]">
+        <header className="relative pt-0 text-center md:pt-[72px] md:text-left flat:pt-2 flat:text-left lg:pt-6">
+          {/* Орб — солнце этой страницы: на телефоне над приветствием, на широком экране под ним. */}
+          <div className="hero-orb pointer-events-none relative mx-auto -mt-6 mb-10 w-fit [--d:min(62vw,280px)] md:absolute md:-top-8 md:right-4 md:m-0 md:[--d:220px] flat:absolute flat:right-0 flat:top-0 flat:m-0 flat:[--d:150px] lg:static lg:order-last lg:ml-6 lg:mt-[300px] lg:[--d:400px]">
             <div className="intro-orb"><RestingOrb glow={glow} /></div>
           </div>
           <div className="relative lg:absolute lg:top-6">
-            <h1 className="greeting relative isolate" aria-label={greeting}>
+            <h1 className="greeting-hero relative isolate" aria-label={greeting}>
               {/* Свечение дышит вместе с орбом. */}
               <span ref={glow} aria-hidden className="greeting-glow">{greeting}</span>
               <span aria-hidden>
-                {[...greeting].map((char, i) => (
-                  <span key={i} className="intro-char" style={{ '--i': i } as React.CSSProperties}>{char}</span>
-                ))}
+                {/* Слова не рвутся: буквы проявляются по одной внутри целого слова. */}
+                {greeting.split(' ').map((word, w, words) => {
+                  const offset = words.slice(0, w).join(' ').length + (w ? 1 : 0)
+                  return (
+                    <Fragment key={w}>
+                      <span className="inline-block whitespace-nowrap">
+                        {[...word].map((char, i) => (
+                          <span key={i} className="intro-char" style={{ '--i': offset + i } as React.CSSProperties}>{char}</span>
+                        ))}
+                      </span>
+                      {w < words.length - 1 && ' '}
+                    </Fragment>
+                  )
+                })}
               </span>
             </h1>
-            <p className="intro-rise mt-3 text-[17px] text-secondary" style={{ '--i': 8 } as React.CSSProperties}>Как ты сейчас?</p>
+            <p className="intro-rise mt-3 text-[17px] text-secondary lg:text-[19px] lg:text-primary" style={{ '--i': 8 } as React.CSSProperties}>Как ты сейчас?</p>
           </div>
         </header>
 
@@ -69,7 +81,7 @@ export function Home() {
               <li key={id} className="intro-rise grid last:odd:col-span-2" style={{ '--i': 10 + i * 2 } as React.CSSProperties}>
                 <Link
                   to={`/practice/${practiceId}`} data-category={practice.category}
-                  className="pressable glass relative isolate min-h-[136px] rounded-card p-4 md:min-h-[168px] md:p-6"
+                  className="window pressable glass relative isolate min-h-[148px] rounded-card p-4 md:min-h-[184px] md:p-6"
                 >
                   <Horizon practice={practice} live className="h-[58px] md:h-[76px]" />
                   <span className="block font-display text-[25px] font-medium leading-[1.05] md:max-w-none md:text-[30px]">{label}</span>

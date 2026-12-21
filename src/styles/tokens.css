@@ -19,6 +19,7 @@
   --accent-focus: #EBD095; --accent-energy: #F7A9BE;          /* текст */
   --accent-float: #B5D6FF; --line-float: var(--accent-float);
   --puff: #6F88D6;
+  --star: rgba(235,240,255,.85); --moon: #F4F1FF; --sun: #FFB86B; --edge-white: #FFFFFF;
   --day-morning: #E39A5C; --day-evening: #D0629A; --day-night: #2E2C8E;  /* небо в разное время суток */
   --line-fill: .3; --atmos: 34%;     /* свет под линией и внутри карточек */
   --mood-relax: #22B8A0; --mood-sleep: #5A48D8; --mood-focus: #C08A3C; --mood-float: #7C8BE8; --mood-energy: #E0557E;  /* сияние в сессии */
@@ -56,6 +57,7 @@
   --accent-focus: #664806; --accent-energy: #96264E;
   --accent-float: #20508A; --line-float: #4A80C2;
   --puff: #C3D8FB;
+  --star: rgba(111,88,204,.55); --moon: #B7A6F2; --sun: #FFB36E; --edge-white: #FFFFFF;
   --day-morning: #FFD2A8; --day-evening: #F7B4CC; --day-night: #B8B6F0;
   --line-fill: .26; --atmos: 30%;
   --mood-relax: #8FDDD2; --mood-sleep: #B9AEF5; --mood-focus: #F6DDA6; --mood-float: #C9DBFA; --mood-energy: #F8B6C4;
