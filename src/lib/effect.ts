@@ -119,3 +119,45 @@ export function assessRhythm({ inhale, holdFull, exhale, holdEmpty }: Rhythm): E
 
   return { arousal, comfort, tone, comfortLevel, ...TONES[tone], rate, reasons: reasons.slice(0, 4), tip }
 }
+
+/** Шкала на экране: от −60 до +60 помещается всё, чего можно достичь без неприятных ощущений. */
+const SCALE = 60
+/** Позиция метки на шкале, от 0 до 1. */
+export const effectPosition = (arousal: number) => clamp((arousal + SCALE) / (2 * SCALE), 0, 1)
+/** Эффект для позиции метки. */
+export const arousalAt = (position: number) => clamp(position, 0, 1) * 2 * SCALE - SCALE
+
+interface Candidate { rhythm: Rhythm; arousal: number; comfort: number; cost: number }
+let candidates: Candidate[] | null = null
+
+const range = (from: number, to: number, step: number) =>
+  Array.from({ length: Math.round((to - from) / step) + 1 }, (_, i) => from + i * step)
+
+/** Все разумные ритмы с готовой оценкой; считается один раз. */
+function allCandidates(): Candidate[] {
+  if (candidates) return candidates
+  candidates = []
+  for (const inhale of range(1, 8, 0.5))
+    for (const exhale of range(1, 12, 0.5))
+      for (const holdFull of range(0, 7, 1))
+        for (const holdEmpty of range(0, 4, 1)) {
+          const rhythm = { inhale, holdFull, exhale, holdEmpty }
+          const { arousal, comfort } = assessRhythm(rhythm)
+          // Проще и привычнее: целые секунды, меньше задержек.
+          const cost = (holdFull + holdEmpty) * 0.4 + (inhale < 2 ? 3 : 0) + (exhale < 2 ? 3 : 0) + (Number.isInteger(inhale) ? 0 : 0.5) + (Number.isInteger(exhale) ? 0 : 0.5)
+          candidates.push({ rhythm, arousal, comfort, cost })
+        }
+  return candidates
+}
+
+/** Ритм, который даёт нужный эффект (−100 расслабляет … +100 бодрит) и при этом как можно комфортнее. */
+export function rhythmFor(target: number): Rhythm {
+  const goal = clamp(target, -100, 100)
+  let best: Candidate | null = null
+  let bestScore = Infinity
+  for (const c of allCandidates()) {
+    const score = Math.abs(c.arousal - goal) * 3 + (100 - c.comfort) * 0.6 + c.cost
+    if (score < bestScore) { bestScore = score; best = c }
+  }
+  return { ...best!.rhythm }
+}

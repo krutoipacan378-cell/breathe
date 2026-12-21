@@ -316,6 +316,10 @@
 @layer components {
   .effect-marker { transform-box: view-box; transform-origin: 110px 110px; transition: transform 0.9s cubic-bezier(0.22, 0.8, 0.24, 1);
     filter: drop-shadow(0 0 8px var(--text-primary)); }
+  .effect-dial { cursor: grab; touch-action: none; border-radius: 16px; }
+  .effect-dial:active { cursor: grabbing; }
+  .effect-dial:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 6px; }
+  .effect-dial .effect-marker circle:last-child { r: 9px; }
   .effect-aura { position: absolute; inset: 0; z-index: -1; pointer-events: none;
     background: radial-gradient(60% 50% at var(--at) 42%, color-mix(in srgb, var(--line) 22%, transparent), transparent 70%); transition: background 0.9s; }
 }

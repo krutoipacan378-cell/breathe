@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { BreathLine } from '../components/BreathLine'
 import { Screen } from '../components/Screen'
 import { EffectCard } from '../features/EffectCard'
+import type { Rhythm } from '../lib/effect'
 import { Stepper } from '../components/Stepper'
 import { clock } from '../lib/format'
 import { customStore, recipePhases, saveRecipe, type CustomRecipe } from '../store/custom'
@@ -31,6 +32,12 @@ export function Builder() {
   const rhythm = useMemo(() => ({ inhale, holdFull, exhale, holdEmpty }), [inhale, holdFull, exhale, holdEmpty])
   const total = (inhale + holdFull + exhale + holdEmpty) * cycles
   const patch = (change: Partial<CustomRecipe>) => setRecipe((r) => ({ ...r, ...change }))
+  /** Новый ритм с бегунка эффекта; длительность всей практики остаётся прежней. */
+  const tune = (next: Rhythm) => setRecipe((r) => {
+    const before = (r.inhale + r.holdFull + r.exhale + r.holdEmpty) * r.cycles
+    const cycle = next.inhale + next.holdFull + next.exhale + next.holdEmpty
+    return { ...r, ...next, cycles: Math.min(200, Math.max(1, Math.round(before / cycle))) }
+  })
 
   const save = () => {
     const recipeId = existing?.id ?? `my-${Date.now()}`
@@ -52,7 +59,7 @@ export function Builder() {
             <BreathLine phases={phases} dot bleed className="-mx-6 mt-8 h-28 md:-mx-8" />
           </div>
           <p role="status" className="num mt-5 text-secondary">Вся практика: {clock(total)}</p>
-          <div className="mt-6 hidden lg:block"><EffectCard rhythm={rhythm} /></div>
+          <div className="mt-6 hidden lg:block"><EffectCard rhythm={rhythm} onTune={tune} /></div>
         </div>
 
         <div className="mt-8 lg:mt-5">
@@ -65,7 +72,7 @@ export function Builder() {
             ))}
             <Stepper label="Циклов" min={1} max={200} step={1} value={cycles} onChange={(value) => patch({ cycles: value })} />
           </div>
-          <div className="mt-6 lg:hidden"><EffectCard rhythm={rhythm} /></div>
+          <div className="mt-6 lg:hidden"><EffectCard rhythm={rhythm} onTune={tune} /></div>
           {holdFull + holdEmpty > 20 && (
             <p className="mt-4 text-secondary">Задержки долгие. Делай это только сидя или лёжа и не терпи через силу.</p>
           )}

@@ -1,12 +1,62 @@
-import { useId, useMemo } from 'react'
-import { assessRhythm, breathsPerMinute, COMFORT_LABEL, type Rhythm } from '../lib/effect'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { arousalAt, assessRhythm, breathsPerMinute, COMFORT_LABEL, effectPosition, rhythmFor, type Rhythm } from '../lib/effect'
 
 const COMFORT_COLOR = { easy: 'var(--line-relax)', practice: 'var(--line-focus)', hard: 'var(--line-energy)' }
 
 /** Как подействует ритм: шкала «расслабляет — бодрит» и насколько это будет приятно. */
-export function EffectCard({ rhythm }: { rhythm: Rhythm }) {
+interface Props {
+  rhythm: Rhythm
+  /** Если задано, метку можно тянуть: ритм подбирается под выбранный эффект. */
+  onTune?: (rhythm: Rhythm) => void
+}
+
+export function EffectCard({ rhythm, onTune }: Props) {
   const effect = useMemo(() => assessRhythm(rhythm), [rhythm])
-  const position = (effect.arousal + 100) / 2
+  // Пока тянешь, метка идёт за пальцем, а не прыгает к ближайшему ритму.
+  const [drag, setDrag] = useState<number | null>(null)
+  const position = (drag ?? effectPosition(effect.arousal)) * 100
+  const svg = useRef<SVGSVGElement>(null)
+  const frame = useRef(0)
+
+  // Последняя цель с бегунка. Сбрасывается, если ритм поменяли кнопками.
+  const aim = useRef<number | null>(null)
+  const produced = useRef('')
+  useEffect(() => {
+    if (JSON.stringify(rhythm) !== produced.current) aim.current = null
+  }, [rhythm])
+  const tuneTo = (at: number) => {
+    if (!onTune) return
+    aim.current = at
+    cancelAnimationFrame(frame.current)
+    frame.current = requestAnimationFrame(() => {
+      const next = rhythmFor(arousalAt(at))
+      produced.current = JSON.stringify({ inhale: next.inhale, holdFull: next.holdFull, exhale: next.exhale, holdEmpty: next.holdEmpty })
+      onTune(next)
+    })
+  }
+  /** Позиция на дуге (0 слева, 1 справа) по точке указателя. */
+  const positionAt = (e: React.PointerEvent) => {
+    const box = svg.current!.getBoundingClientRect()
+    const x = ((e.clientX - box.left) / box.width) * 220 - 110
+    const y = 110 - ((e.clientY - box.top) / box.height) * 120
+    const angle = y < 0 ? (x < 0 ? Math.PI : 0) : Math.atan2(y, x)
+    return 1 - angle / Math.PI
+  }
+  const move = (e: React.PointerEvent) => {
+    const at = positionAt(e)
+    setDrag(at)
+    tuneTo(at)
+  }
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const steps: Record<string, number> = { ArrowRight: 0.1, ArrowUp: 0.1, ArrowLeft: -0.1, ArrowDown: -0.1, PageUp: 0.25, PageDown: -0.25 }
+    // Быстрые нажатия считаем от последней цели, а не от ещё не обновлённого ритма.
+    const base = aim.current ?? effectPosition(effect.arousal)
+    const at = e.key === 'Home' ? 0 : e.key === 'End' ? 1 : e.key in steps ? Math.min(1, Math.max(0, base + steps[e.key]!)) : null
+    if (at === null) return
+    e.preventDefault()
+    tuneTo(at)
+  }
+  const tunable = Boolean(onTune)
   // Карточка бывает на странице дважды (телефон и широкий экран): у градиента свой id.
   const spectrum = useId()
 
@@ -18,8 +68,23 @@ export function EffectCard({ rhythm }: { rhythm: Rhythm }) {
       <p className="mt-1 text-[15px] text-secondary">{effect.summary}</p>
 
       {/* Дуга-спектр от сна до бодрости, по ней скользит светящаяся метка. */}
-      <div className="mx-auto mt-5 max-w-[340px]" aria-hidden>
-        <svg viewBox="0 0 220 120" className="w-full overflow-visible">
+      <div className="mx-auto mt-5 max-w-[340px]">
+        <svg
+          ref={svg} viewBox="0 0 220 120"
+          className={`w-full overflow-visible ${tunable ? 'effect-dial' : ''}`}
+          {...(tunable
+            ? {
+                role: 'slider', tabIndex: 0, 'aria-label': 'Нужный эффект: от расслабления к бодрости',
+                'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': Math.round(position), 'aria-valuetext': effect.title,
+                onKeyDown,
+                onMouseDown: (e: React.MouseEvent) => e.preventDefault(),
+                onPointerDown: (e: React.PointerEvent<SVGSVGElement>) => { e.currentTarget.setPointerCapture(e.pointerId); move(e) },
+                onPointerMove: (e: React.PointerEvent<SVGSVGElement>) => { if (drag !== null) move(e) },
+                onPointerUp: () => setDrag(null),
+                onPointerCancel: () => setDrag(null),
+              }
+            : { 'aria-hidden': true })}
+        >
           <defs>
             <linearGradient id={spectrum} x1="0" x2="1">
               <stop offset="0" style={{ stopColor: 'var(--line-sleep)' }} />
@@ -34,14 +99,15 @@ export function EffectCard({ rhythm }: { rhythm: Rhythm }) {
             <line key={i} x1="110" y1="30" x2="110" y2={i % 5 ? 35 : 38} stroke="var(--text-muted)" strokeOpacity=".5" strokeWidth="1"
               transform={`rotate(${i * 18 - 90} 110 110)`} />
           ))}
-          <g className="effect-marker" style={{ transform: `rotate(${position * 1.8 - 90}deg)` }}>
+          <g className="effect-marker" style={{ transform: `rotate(${position * 1.8 - 90}deg)`, transition: drag === null ? undefined : 'none' }}>
             <circle cx="110" cy="20" r="14" fill="var(--text-primary)" opacity=".14" />
             <circle cx="110" cy="20" r="7" fill="var(--text-primary)" />
           </g>
         </svg>
-        <div className="small -mt-3 flex justify-between px-1 text-muted">
+        <div aria-hidden className={`small flex ${tunable ? 'mt-2' : '-mt-3'} justify-between px-1 text-muted`}>
           <span>Расслабляет</span><span>Бодрит</span>
         </div>
+        {tunable && <p className="small mt-2 text-center text-muted">Потяни метку, и ритм подстроится</p>}
       </div>
 
       <p className="mt-5 flex items-center gap-2.5 text-[15px]">

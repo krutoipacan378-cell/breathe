@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { assessRhythm, breathsPerMinute } from './effect'
+import { assessRhythm, breathsPerMinute, rhythmFor } from './effect'
 
 const r = (inhale: number, holdFull: number, exhale: number, holdEmpty: number) =>
   assessRhythm({ inhale, holdFull, exhale, holdEmpty })
@@ -33,4 +33,19 @@ it('склоняет «вдох»', () => {
   expect(breathsPerMinute(5)).toBe('5 вдохов в минуту')
   expect(breathsPerMinute(2)).toBe('2 вдоха в минуту')
   expect(breathsPerMinute(1.4)).toBe('1,4 вдоха в минуту')
+})
+
+describe('подбор ритма под эффект', () => {
+  it('попадает в нужное состояние и не делает неприятно без нужды', () => {
+    for (const target of [-55, -30, 0, 30, 55]) {
+      const effect = assessRhythm(rhythmFor(target))
+      expect(Math.abs(effect.arousal - target), `цель ${target}`).toBeLessThanOrEqual(12)
+      expect(effect.comfortLevel, `цель ${target}`).toBe('easy')
+    }
+  })
+  it('справа бодрит сильнее, чем слева', () => {
+    const left = assessRhythm(rhythmFor(-60)).arousal
+    const right = assessRhythm(rhythmFor(60)).arousal
+    expect(right).toBeGreaterThan(left + 90)
+  })
 })
