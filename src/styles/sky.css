@@ -10,7 +10,7 @@
 .sky i:nth-child(2) { left: 96%; top: 42%; background: radial-gradient(closest-side, var(--aurora-2), transparent); animation: drift-b 61s ease-in-out infinite alternate; }
 .sky i:nth-child(3) { left: 14%; top: 100%; background: radial-gradient(closest-side, var(--aurora-3), transparent); animation: drift-c 79s ease-in-out infinite alternate; }
 /* Сияние на WebGL закрывает CSS-небо, когда первый кадр готов. */
-.aurora { position: fixed; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
+.aurora { position: fixed; inset: -3%; opacity: 0; transition: opacity 1.2s ease; }
 .aurora[data-ready='true'] { opacity: 1; }
 .aurora canvas { display: block; width: 100%; height: 100%; }
 :root:has(.aurora[data-ready='true']) .sky i { display: none; }

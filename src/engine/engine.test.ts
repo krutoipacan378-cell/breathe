@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { COURSES } from '../data/courses'
 import { PRACTICES } from '../data/practices'
 import { SessionEngine, type SessionStatus } from './SessionEngine'
 import { buildTimeline, estimateSeconds } from './timeline'
@@ -45,6 +46,18 @@ describe('timeline', () => {
     const { steps } = buildTimeline(byId('wim-hof'), 30)
     expect(steps.filter((s) => s.open)).toHaveLength(3)
     expect(steps.filter((s) => s.count)).toHaveLength(3 * 30 * 2)
+  })
+})
+
+describe('курсы', () => {
+  it('ссылаются на настоящие практики с допустимым объёмом', () => {
+    for (const course of COURSES) {
+      for (const day of course.days) {
+        const practice = byId(day.practiceId)
+        expect(practice, day.practiceId).toBeDefined()
+        expect(practice.plan.options, `${course.id}: ${day.practiceId}`).toContain(day.amount)
+      }
+    }
   })
 })
 

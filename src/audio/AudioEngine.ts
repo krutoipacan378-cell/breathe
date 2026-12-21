@@ -31,6 +31,8 @@ interface Graph {
   buses: Record<SoundId, GainNode>
   /** Общий затвор: открыт только во время сессии или прослушивания. */
   gate: GainNode
+  /** Затухание к концу вечерней практики. */
+  dim: GainNode
   toneOscillators: { osc: OscillatorNode; ratio: number }[]
   toneGain: GainNode
   hiss: AudioBuffer
@@ -68,6 +70,13 @@ class AudioEngine {
     const { gate, ctx } = this.graph
     freeze(gate.gain, ctx.currentTime, ctx.currentTime)
     gate.gain.linearRampToValueAtTime(1, ctx.currentTime + FADE)
+  }
+
+  /** 1 = обычная громкость, меньше = тише. Меняется плавно. */
+  setDim(value: number) {
+    if (!this.graph) return
+    const { dim, ctx } = this.graph
+    dim.gain.setTargetAtTime(value, ctx.currentTime, 0.8)
   }
 
   close() {
@@ -194,7 +203,8 @@ class AudioEngine {
 
     const gate = ctx.createGain()
     gate.gain.value = 0
-    gate.connect(limiter)
+    const dim = ctx.createGain()
+    gate.connect(dim).connect(limiter)
 
     const bus = (id: SoundId) => {
       const node = ctx.createGain()
@@ -231,7 +241,7 @@ class AudioEngine {
     this.buildDrone(ctx, buses.drone)
     this.buildPad(ctx, buses.pad)
 
-    return { ctx, buses, gate, toneOscillators, toneGain, hiss: whiteNoise(ctx, 2) }
+    return { ctx, buses, gate, dim, toneOscillators, toneGain, hiss: whiteNoise(ctx, 2) }
   }
 
   /** Две волны разной длины накатывают поверх глухого гула. */

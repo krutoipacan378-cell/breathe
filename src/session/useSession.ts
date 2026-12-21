@@ -114,6 +114,7 @@ export function useSession(
   useEffect(() => {
     audio.unlock()
     audio.open()
+    audio.setDim(1)
     // Если страницу открыли сразу на сессии, звук разрешит первое касание.
     const unlock = () => audio.unlock()
     window.addEventListener('pointerdown', unlock)

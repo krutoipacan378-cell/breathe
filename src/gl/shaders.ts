@@ -13,7 +13,7 @@ float fbm4(vec2 p){float s=.5*noise(p);p=R*p*2.03;s+=.27*noise(p);p=R*p*2.01;s+=
 /** Небо: складчатые завесы сияния и облака. Яркость ограничена, чтобы текст поверх читался. */
 export const SKY = `${NOISE}
 uniform vec2 uRes;
-uniform float uDawn,uCloud,uTintK,uLevel;
+uniform float uDawn,uCloud,uTintK,uLevel,uIntro,uDeep;
 uniform vec3 uTint;
 // Одна завеса: мягкая нижняя кромка, длинные лучи вверх.
 vec2 veil(vec2 q,float base,float slope,float seed,float t){
@@ -32,8 +32,10 @@ void main(){
   vec3 night=g<.52?mix(vec3(.028,.04,.125),vec3(.098,.07,.245),g/.52):mix(vec3(.098,.07,.245),vec3(.03,.145,.2),(g-.52)/.48);
   vec3 dawn=g<.52?mix(vec3(.87,.89,.97),vec3(.965,.9,.935),g/.52):mix(vec3(.965,.9,.935),vec3(.86,.93,.945),(g-.52)/.48);
 
-  vec2 v1=veil(q,.56,.26,1.7,t),v2=veil(q,.74,-.2,6.3,t*1.1),v3=veil(q,.2,.16,11.9,t*.8);
-  float hush=(1.-.62*uCloud)*(.82+.18*uLevel);
+  // Первый вдох: завесы поднимаются снизу и разгораются.
+  float rise=(1.-uIntro)*.45;
+  vec2 v1=veil(q,.56+rise,.26,1.7,t),v2=veil(q,.74+rise,-.2,6.3,t*1.1),v3=veil(q,.2+rise,.16,11.9,t*.8);
+  float hush=(1.-.62*uCloud)*(.82+.18*uLevel)*uIntro*(1.-.35*uDeep);
   vec3 teal=mix(vec3(.1,.72,.62),uTint,uTintK),violet=mix(vec3(.36,.27,.86),uTint,uTintK*.3),rose=mix(vec3(.82,.32,.66),uTint,uTintK*.6);
   night+=hush*(v1.x*1.05*mix(teal,violet,v1.y)+v2.x*.7*mix(violet,rose,v2.y)+v3.x*.5*mix(mix(teal,vec3(.16,.42,.9),.5),violet,v3.y));
   vec3 pt=mix(vec3(.6,.89,.87),uTint,uTintK*.35),pv=mix(vec3(.77,.74,.97),uTint,uTintK*.2),pr=vec3(1.,.8,.82);
@@ -51,6 +53,8 @@ void main(){
   night=mix(night,mix(vec3(.1,.12,.31),mix(vec3(.36,.43,.76),vec3(.5,.42,.74),uv.x),shade),cover);
   dawn=mix(dawn,mix(vec3(.83,.83,.95),mix(vec3(1.,.985,.99),vec3(1.,.92,.92),uv.x*.5),shade),cover);
 
+  night*=mix(.55,1.,uIntro)*(1.-.18*uDeep);
+  dawn=mix(mix(dawn,vec3(.97,.96,.99),.5),dawn,uIntro);
   float L=dot(pow(night,vec3(2.2)),vec3(.2126,.7152,.0722))+1e-5;
   float k=L/.078;k*=k;k*=k;
   night*=pow(1./pow(1.+k,.25),1./2.2);
@@ -65,6 +69,7 @@ export const ORB_EXTENT = 1.7
 const ORB_HEAD = `${NOISE}
 uniform vec3 uCore,uMid,uGlow;
 uniform float uLean,uLevel,uDawn,uPixel;
+uniform vec2 uPoint;
 `
 
 /** Шёлковая сфера: складки ткани внутри, перелив по краю, дымка вокруг. */
@@ -90,7 +95,7 @@ void main(){
     float sheen=pow(.5+.5*sin(a*1.3+.8),4.);
     vec3 deep=mix(uGlow,uMid,uDawn*.45)*mix(.86,.97,uDawn);
     col=mix(deep,uMid,smoothstep(-.25,.95,fold*.5+silk*.55));
-    vec2 lp=p-vec2(uLean*.36,.16);
+    vec2 lp=p-vec2(uLean*.36+uPoint.x*.32,.16-uPoint.y*.26);
     float heart=exp(-dot(lp,lp)*2.3);
     col=mix(col,uCore,heart*(.56+.24*fold));
     col=mix(col,uCore,sheen*.3*(.35+.65*z));
@@ -99,7 +104,7 @@ void main(){
     vec3 irid=.5+.5*cos(6.2832*(vec3(0.,.33,.67)+silk*.9+dir.x*.18-dir.y*.22+t*.012));
     col=mix(col,mix(uMid,irid,.62)*.55+uCore*.45,rim*(.28+.4*smoothstep(-.7,.9,p.y)));
     col+=uCore*pow(rim,3.)*smoothstep(-.1,1.,dir.y+.25*dir.x)*.28;
-    vec2 hp=(p-vec2(-.34,.52))*mat2(.83,.56,-.56,.83)*vec2(2.1,4.2);
+    vec2 hp=(p-vec2(-.34+uPoint.x*.22,.52-uPoint.y*.18))*mat2(.83,.56,-.56,.83)*vec2(2.1,4.2);
     col+=vec3(.11)*exp(-dot(hp,hp));
   }
   float alpha=mix(haze,1.,inside);
@@ -129,7 +134,7 @@ void main(){
   vec2 q=p*1.02+sway*.16;
   float h=wool(q);
   float light=.5+(h-wool(q+vec2(-.07,.13)))*.95+(h-wool(q+vec2(-.17,.32)))*.62;
-  vec2 lp=p-vec2(uLean*.4,.12);
+  vec2 lp=p-vec2(uLean*.4+uPoint.x*.3,.12-uPoint.y*.24);
   light+=exp(-dot(lp,lp)*1.8)*.16;
   light=clamp(light,0.,1.);
   vec3 shadow=mix(uMid,uGlow,mix(.42,.1,uDawn)),soft=mix(uMid,uCore,.5),top=mix(uCore,vec3(1.),.5);

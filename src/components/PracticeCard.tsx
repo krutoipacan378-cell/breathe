@@ -46,10 +46,10 @@ export function PracticeRow({ practice, detail }: { practice: Practice; detail?:
 }
 
 /** Свет категории и линия дыхания от края до края. Родителю нужны relative и isolate. */
-export function Horizon({ practice, className = '' }: { practice: Practice; className?: string }) {
+export function Horizon({ practice, className = '', live = false }: { practice: Practice; className?: string; live?: boolean }) {
   return (
     <div aria-hidden className="atmos -z-10">
-      <BreathLine phases={glyphOf(practice)} bleed className={`!absolute inset-x-0 bottom-0 ${className}`} />
+      <BreathLine phases={glyphOf(practice)} bleed dot={live} className={`!absolute inset-x-0 bottom-0 ${className}`} />
     </div>
   )
 }

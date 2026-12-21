@@ -17,12 +17,24 @@ interface Progress {
   sessions: SessionRecord[]
   favorites: string[]
   last: { practiceId: string; amount: number } | null
+  /** Пройденные дни курсов: номера с нуля. */
+  courses: Record<string, number[]>
+  /** Результаты теста задержки, секунды. */
+  holds: HoldResult[]
+}
+
+export interface HoldResult {
+  id: string
+  at: string
+  seconds: number
 }
 
 export const progressStore = createStore<Progress>('progress', {
   sessions: [],
   favorites: [],
   last: null,
+  courses: {},
+  holds: [],
 })
 
 export const saveSession = (record: SessionRecord) =>
@@ -38,4 +50,15 @@ export const toggleFavorite = (id: string) =>
     favorites: s.favorites.includes(id)
       ? s.favorites.filter((f) => f !== id)
       : [...s.favorites, id],
+  }))
+
+export const completeCourseDay = (courseId: string, day: number) =>
+  progressStore.set((s) => {
+    const done = s.courses[courseId] ?? []
+    return done.includes(day) ? {} : { courses: { ...s.courses, [courseId]: [...done, day] } }
+  })
+
+export const saveHold = (seconds: number) =>
+  progressStore.set((s) => ({
+    holds: [...s.holds, { id: String(Date.now()), at: new Date().toISOString(), seconds: Math.round(seconds * 10) / 10 }],
   }))

@@ -36,7 +36,8 @@ export function Heatmap({ sessions }: { sessions: SessionRecord[] }) {
                   >
                     {!day.future && (
                       <div
-                        className={`aspect-square rounded-[5px] transition-shadow duration-300 ${picked?.key === day.key ? 'shadow-[0_0_0_2px_var(--text-primary)]' : ''}`}
+                        data-level={day.intensity}
+                        className={`heat-cell aspect-square rounded-[30%] ${picked?.key === day.key ? 'is-picked' : ''}`}
                         style={{ background: `var(--heat-${day.intensity})` }}
                       >
                         {day.seconds > 0 && <span className="sr-only">{describe(day)}</span>}

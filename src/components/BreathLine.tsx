@@ -75,12 +75,12 @@ export function BreathLine({ phases, className = '', dot = false, bleed = false 
           <path d={line} strokeWidth={1.6} vectorEffect="non-scaling-stroke" />
         </g>
       </svg>
-      {dot && !reduced && <Dot parts={parts} />}
+      {dot && !reduced && <Dot parts={parts} bleed={bleed} />}
     </div>
   )
 }
 
-function Dot({ parts }: { parts: Segment[] }) {
+function Dot({ parts, bleed = false }: { parts: Segment[]; bleed?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null)
   useEffect(() => {
     let raf = 0
@@ -92,10 +92,10 @@ function Dot({ parts }: { parts: Segment[] }) {
       const box = ref.current?.parentElement
       if (!part || !ref.current || !box) return
       const level = part.from + (part.to - part.from) * easeBreath((t - part.start) / part.seconds)
-      const px = (x(t) / W) * box.clientWidth
+      const px = (bleed ? (x(t) - PAD) / (W - PAD * 2) : x(t) / W) * box.clientWidth
       const py = (y(level) / H) * box.clientHeight
       ref.current.style.transform = `translate3d(${px}px, ${py}px, 0)`
-      ref.current.style.opacity = String(Math.min(1, t * 2, (WINDOW * 0.9 - t) * 0.8))
+      ref.current.style.opacity = String(Math.max(0, Math.min(1, t * 2, ((bleed ? WINDOW : WINDOW * 0.9) - t) * 0.8)))
     }
     raf = requestAnimationFrame(move)
     return () => cancelAnimationFrame(raf)

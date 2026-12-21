@@ -1,5 +1,6 @@
-import { memo, useEffect, useRef, type Ref } from 'react'
+import { memo, useEffect, useRef, useState, type Ref } from 'react'
 import type { Nostril, PhaseKind } from '../engine/types'
+import { readPointer } from '../gl/pointer'
 import { CLOUD, ORB_EXTENT, SPHERE } from '../gl/shaders'
 import { createGovernor, createSurface, tokenColor } from '../gl/surface'
 import { useReducedMotionSetting } from '../lib/motion'
@@ -36,6 +37,9 @@ interface Props {
 
 export const Orb = memo(function Orb({ kind, fade = 0.9, nostril, scaleRef, variant = 'sphere' }: Props) {
   const lean = nostril ? LEAN[nostril] : CENTER
+  // Смена фазы расходится от орба мягкой волной света (видна только в сессии).
+  const [wave, setWave] = useState({ kind, count: 0 })
+  if (wave.kind !== kind) setWave({ kind, count: wave.count + 1 })
   return (
     <div aria-hidden className="orb" data-variant={variant} style={{ '--fade': `${fade}s` } as React.CSSProperties}>
       <div ref={scaleRef} className="orb-scale" style={{ transform: `scale(${orbScale(0)})` }}>
@@ -51,6 +55,7 @@ export const Orb = memo(function Orb({ kind, fade = 0.9, nostril, scaleRef, vari
             <div className="orb-rim" />
           </div>
         ))}
+        {wave.count > 0 && <span key={wave.count} aria-hidden data-phase={kind} className="orb-ripple" />}
         <Matter key={variant} kind={kind} fade={fade} lean={lean.x} variant={variant} />
       </div>
     </div>
@@ -119,11 +124,12 @@ function Matter({ kind, fade, lean, variant }: { kind: PhaseKind; fade: number; 
       const e = p * p * (3 - 2 * p)
       current = palettes[shown].map((color, i) => color.map((c, j) => from[i]![j]! + (c - from[i]![j]!) * e))
       tilt += (next.lean - tilt) * (reduced ? 1 : 0.035)
+      const look = readPointer()
       const scale = parseFloat(scaler.style.transform.slice(6)) || 1
       surface.draw({
         uT: reduced ? 24 : (now - begin) / 1000,
         uCore: current[0]!, uMid: current[1]!, uGlow: current[2]!,
-        uLean: tilt, uDawn: dawn(),
+        uLean: tilt, uDawn: dawn(), uPoint: reduced ? [0, 0] : [look.x, look.y],
         uLevel: Math.min(1, Math.max(0, (scale - 0.56) / 0.44)),
         uPixel: (2 * ORB_EXTENT) / surface.canvas.width,
       })

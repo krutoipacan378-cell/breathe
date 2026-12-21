@@ -8,6 +8,7 @@ import type { Practice } from '../data/types'
 import type { Frame } from '../engine/SessionEngine'
 import { buildTimeline } from '../engine/timeline'
 import { hasSeries } from '../lib/practice'
+import { audio } from '../audio/AudioEngine'
 import { EASE, useReducedMotionSetting } from '../lib/motion'
 import { CycleRing, type RingHandle } from './CycleRing'
 import { NostrilHint } from './NostrilHint'
@@ -31,6 +32,9 @@ export function SessionRunner({ practice, amount, onFinish }: Props) {
   const bar = useRef<HTMLDivElement>(null)
   const holdButton = useRef<HTMLButtonElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
+  const sleepy = practice.category === 'sleep' || practice.category === 'float'
+  const dimmed = useRef(1)
+  const dusk = useRef<HTMLDivElement>(null)
   const [soundOpen, setSoundOpen] = useState(false)
 
   const paint = useCallback((frame: Frame) => {
@@ -42,7 +46,17 @@ export function SessionRunner({ practice, amount, onFinish }: Props) {
     }
     ring.current?.set(frame.ringProgress)
     if (bar.current) bar.current.style.transform = `scaleX(${frame.sessionProgress})`
-  }, [reduced])
+    if (sleepy) {
+      // Последняя треть вечерней практики: звук и свет медленно гаснут.
+      const t = Math.min(1, Math.max(0, (frame.sessionProgress - 0.66) / 0.34))
+      const value = 1 - 0.75 * t * t * (3 - 2 * t)
+      if (Math.abs(value - dimmed.current) > 0.01) {
+        dimmed.current = value
+        audio.setDim(value)
+        dusk.current?.style.setProperty('opacity', String((1 - value) * 0.75))
+      }
+    }
+  }, [reduced, sleepy])
 
   const { view, toggle, release, stop } = useSession(practice, amount, paint, onFinish)
   const { status, step, counter } = view
@@ -104,6 +118,7 @@ export function SessionRunner({ practice, amount, onFinish }: Props) {
       data-category={practice.category}
       onClick={holding ? release : undefined}
     >
+      <div ref={dusk} aria-hidden className="pointer-events-none absolute inset-0 z-10 bg-black" style={{ opacity: 0 }} />
       <h1 ref={heading} tabIndex={-1} className="sr-only">{practice.title}</h1>
       <p role="status" className="sr-only">{announcement}</p>
 

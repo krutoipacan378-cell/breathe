@@ -16,26 +16,27 @@ export function Feeling({ record, onDone }: { record: SessionRecord; onDone: () 
 
   return (
     <form
-      className="mx-auto flex min-h-dvh w-full max-w-[520px] flex-col justify-center px-5 py-10"
+      className="intro mx-auto flex min-h-dvh w-full max-w-[520px] flex-col justify-center px-5 py-10"
       onSubmit={(e) => { e.preventDefault(); save() }}
     >
-      <p className="num text-secondary">
+      <div aria-hidden className="bloom" />
+      <p className="intro-rise num text-secondary" style={{ '--i': 6 } as React.CSSProperties}>
         {record.completed ? 'Готово. Побудь так ещё немного.' : 'Хорошего понемногу.'} {record.title}, {duration(record.seconds)}.
       </p>
-      <h1 ref={heading} tabIndex={-1} className="title mt-3">Как ты себя чувствуешь?</h1>
+      <h1 ref={heading} tabIndex={-1} className="intro-rise title mt-3" style={{ '--i': 9 } as React.CSSProperties}>Как ты себя чувствуешь?</h1>
 
       {record.retentions.length > 0 && (
-        <dl className="num mt-7 flex gap-8">
+        <dl className="intro-rise num mt-7 flex gap-8" style={{ '--i': 12 } as React.CSSProperties}>
           {record.retentions.map((seconds, i) => (
             <div key={i} className="flex flex-col-reverse">
               <dt className="small text-secondary">{i + 1}-я задержка</dt>
-              <dd className="text-2xl font-light">{clock(seconds)}</dd>
+              <dd className="text-[34px] font-[250] leading-tight tracking-[-0.02em]">{clock(seconds)}</dd>
             </div>
           ))}
         </dl>
       )}
 
-      <fieldset className="mt-9">
+      <fieldset className="intro-rise mt-9" style={{ '--i': 15 } as React.CSSProperties}>
         <legend className="sr-only">Самочувствие от 1 до 5</legend>
         <div className="-mx-1 grid grid-cols-5">
           {FEELINGS.map(({ value, label }) => (
@@ -46,13 +47,14 @@ export function Feeling({ record, onDone }: { record: SessionRecord; onDone: () 
               />
               <span
                 data-phase="inhale" aria-hidden
-                className="relative grid size-14 place-items-center rounded-full border border-control transition-[border-color,transform] duration-500 group-has-checked:scale-110 group-has-checked:border-primary"
+                className="mood-orb relative grid size-14 place-items-center rounded-full border border-control group-has-checked:border-transparent"
               >
                 <span
-                  className="rounded-full"
+                  className="mood-core rounded-full"
                   style={{
                     width: 12 + value * 6, height: 12 + value * 6, opacity: 0.35 + value * 0.13,
-                    background: 'radial-gradient(circle at 50% 40%, var(--core), var(--mid) 50%, var(--glow))',
+                    background: 'radial-gradient(circle at 42% 34%, var(--core), var(--mid) 52%, var(--glow))',
+                    boxShadow: `0 0 ${value * 4}px ${value - 1}px color-mix(in srgb, var(--mid) ${value * 9}%, transparent)`,
                   }}
                 />
               </span>
@@ -62,7 +64,7 @@ export function Feeling({ record, onDone }: { record: SessionRecord; onDone: () 
         </div>
       </fieldset>
 
-      <label className="mt-8 grid gap-2">
+      <label className="intro-rise mt-8 grid gap-2" style={{ '--i': 18 } as React.CSSProperties}>
         <span className="text-secondary">Заметка</span>
         <textarea
           className="field min-h-24 resize-none" maxLength={500} value={note}
@@ -70,7 +72,7 @@ export function Feeling({ record, onDone }: { record: SessionRecord; onDone: () 
         />
       </label>
 
-      <div className="mt-7 grid gap-2">
+      <div className="intro-rise mt-7 grid gap-2" style={{ '--i': 21 } as React.CSSProperties}>
         <button type="submit" className="btn btn-primary min-h-14">Сохранить</button>
         <button type="button" className="btn" onClick={onDone}>Пропустить</button>
       </div>

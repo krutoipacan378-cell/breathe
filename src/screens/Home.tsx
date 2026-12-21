@@ -4,6 +4,8 @@ import { Icon } from '../components/Icon'
 import { Orb, orbScale } from '../components/Orb'
 import { Horizon, PracticeCard } from '../components/PracticeCard'
 import { Screen } from '../components/Screen'
+import { CourseShelf } from '../features/CourseShelf'
+import { QuickStart } from '../features/QuickStart'
 import { MOODS, POPULAR } from '../data/practices'
 import { levelAt } from '../engine/easing'
 import type { PhaseKind } from '../engine/types'
@@ -12,6 +14,9 @@ import { useReducedMotionSetting } from '../lib/motion'
 import { isAllowedAmount, practiceLength } from '../lib/practice'
 import { usePractices } from '../store/custom'
 import { progressStore } from '../store/progress'
+
+/** Вход со вдохом бывает один раз за открытие приложения. */
+let introPlayed = false
 
 const GREETING = { morning: 'Доброе утро', day: 'Добрый день', evening: 'Добрый вечер', night: 'Не спится?' }
 
@@ -23,42 +28,58 @@ export function Home() {
   const loved = favorites.map(find).filter((p) => p !== undefined)
   // Облако идёт последним: при нечётном числе настроений ему достаётся вся ширина.
   const moods = [...MOODS.filter((m) => m.id !== 'float'), ...MOODS.filter((m) => m.id === 'float')]
+  const reduced = useReducedMotionSetting()
+  const [intro] = useState(() => !introPlayed && !reduced)
+  useEffect(() => { introPlayed = true }, [])
+  const glow = useRef<HTMLSpanElement>(null)
+  const greeting = GREETING[dayPart(new Date())]
   const popular = POPULAR.map(find)
     .filter((p) => p !== undefined)
     .filter((p) => p !== lastPractice && !loved.includes(p))
 
   return (
     <Screen title="Breathe">
-      <div className="flex justify-end lg:hidden">
+      <div className="relative z-10 flex justify-end lg:hidden">
         <Link to="/settings" aria-label="Настройки" className="icon-btn -mr-3"><Icon name="settings" /></Link>
       </div>
-      <div className="grid gap-x-16 lg:grid-cols-[5fr_7fr]">
+      <div className={`grid gap-x-16 lg:grid-cols-[5fr_7fr] ${intro ? 'intro' : ''}`}>
         <header className="relative pt-[72px] flat:pt-2 lg:pt-6">
-          <div className="pointer-events-none absolute -right-[22vw] -top-4 [--d:56vw] md:-top-8 md:right-4 md:[--d:220px] flat:[--d:150px] lg:static lg:order-last lg:mt-32 lg:[--d:360px]">
-            <RestingOrb />
+          <div className="pointer-events-none absolute -right-[30vw] -top-8 [--d:56vw] md:-top-8 md:right-4 md:[--d:220px] flat:[--d:150px] lg:static lg:order-last lg:mt-32 lg:[--d:360px]">
+            <div className="intro-orb"><RestingOrb glow={glow} /></div>
           </div>
           <div className="relative lg:absolute lg:top-6">
-            <h1 className="greeting">{GREETING[dayPart(new Date())]}</h1>
-            <p className="mt-3 text-[17px] text-secondary">Как ты сейчас?</p>
+            <h1 className="greeting relative isolate" aria-label={greeting}>
+              {/* Свечение дышит вместе с орбом. */}
+              <span ref={glow} aria-hidden className="greeting-glow">{greeting}</span>
+              <span aria-hidden>
+                {[...greeting].map((char, i) => (
+                  <span key={i} className="intro-char" style={{ '--i': i } as React.CSSProperties}>{char}</span>
+                ))}
+              </span>
+            </h1>
+            <p className="intro-rise mt-3 text-[17px] text-secondary" style={{ '--i': 8 } as React.CSSProperties}>Как ты сейчас?</p>
           </div>
         </header>
 
-        <ul className="mt-12 grid grid-cols-2 gap-3 md:gap-4 lg:mt-6">
-          {moods.map(({ id, label, practiceId }) => {
+        <div className="mt-12 grid gap-3 md:gap-4 lg:mt-6">
+        <ul className="grid grid-cols-2 gap-3 md:gap-4">
+          {moods.map(({ id, label, practiceId }, i) => {
             const practice = find(practiceId)!
             return (
-              <li key={id} className="grid last:odd:col-span-2">
+              <li key={id} className="intro-rise grid last:odd:col-span-2" style={{ '--i': 10 + i * 2 } as React.CSSProperties}>
                 <Link
                   to={`/practice/${practiceId}`} data-category={practice.category}
                   className="pressable glass relative isolate min-h-[136px] rounded-card p-4 md:min-h-[168px] md:p-6"
                 >
-                  <Horizon practice={practice} className="h-[58px] md:h-[76px]" />
+                  <Horizon practice={practice} live className="h-[58px] md:h-[76px]" />
                   <span className="block font-display text-[25px] font-medium leading-[1.05] md:max-w-none md:text-[30px]">{label}</span>
                 </Link>
               </li>
             )
           })}
         </ul>
+        <div className="intro-rise" style={{ '--i': 22 } as React.CSSProperties}><QuickStart /></div>
+        </div>
       </div>
 
       <div className="mt-12 grid gap-12 lg:mt-16">
@@ -69,7 +90,7 @@ export function Home() {
               to={`/practice/${lastPractice.id}`}
               className="pressable glass relative isolate flex min-h-[120px] items-start justify-between gap-4 rounded-card p-5 md:p-6"
             >
-              <Horizon practice={lastPractice} className="h-14" />
+              <Horizon practice={lastPractice} live className="h-14" />
               <span className="name">{lastPractice.title}</span>
               <span className="num pt-1 text-[15px] text-secondary">
                 {practiceLength(lastPractice, isAllowedAmount(lastPractice, last.amount) ? last.amount : undefined)}
@@ -77,6 +98,7 @@ export function Home() {
             </Link>
           </section>
         )}
+        <CourseShelf />
         {loved.length > 0 && <PracticeShelf title="Избранное" practices={loved} />}
         {popular.length > 0 && <PracticeShelf title="Популярное" practices={popular} />}
       </div>
@@ -99,7 +121,7 @@ function PracticeShelf({ title, practices }: { title: string; practices: ReturnT
 }
 
 /** Орб на главной дышит когерентно, 5,5 на 5,5: можно просто дышать вместе с ним. */
-function RestingOrb() {
+function RestingOrb({ glow }: { glow: React.RefObject<HTMLSpanElement | null> }) {
   const scale = useRef<HTMLDivElement>(null)
   const [kind, setKind] = useState<PhaseKind>('inhale')
   const reduced = useReducedMotionSetting()
@@ -107,6 +129,7 @@ function RestingOrb() {
   useEffect(() => {
     if (reduced) {
       scale.current?.style.setProperty('transform', 'scale(.84)')
+      glow.current?.style.setProperty('opacity', '.35')
       return
     }
     const begin = performance.now()
@@ -117,9 +140,10 @@ function RestingOrb() {
       setKind(inhale ? 'inhale' : 'exhale')
       const level = inhale ? levelAt(0, 1, t) : levelAt(1, 0, t - 1)
       scale.current?.style.setProperty('transform', `scale(${orbScale(level)})`)
+      glow.current?.style.setProperty('opacity', String(0.12 + 0.5 * level))
     })
     return () => cancelAnimationFrame(raf)
-  }, [reduced])
+  }, [reduced, glow])
 
   return <Orb kind={kind} fade={1.6} scaleRef={scale} />
 }

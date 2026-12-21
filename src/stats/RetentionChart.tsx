@@ -19,6 +19,7 @@ export function RetentionChart({ points: all }: { points: RetentionPoint[] }) {
   const left = (i: number) => (points.length === 1 ? 50 : (i / (points.length - 1)) * 100)
   const bottom = (value: number) => (value / top) * 100
   const active = hover === null ? null : points[hover]!
+  const line = points.map((p, i) => `${left(i)},${100 - bottom(p.best)}`).join(' ')
 
   const follow = (e: React.PointerEvent<HTMLDivElement>) => {
     const box = e.currentTarget.getBoundingClientRect()
@@ -40,8 +41,16 @@ export function RetentionChart({ points: all }: { points: RetentionPoint[] }) {
         <div className="relative mx-2 h-44 flex-1 touch-pan-y" onPointerMove={follow} onPointerDown={follow} onPointerLeave={() => setHover(null)}>
           {ticks.map((t) => <i key={t} className="absolute -inset-x-2 h-px bg-edge" style={{ bottom: `${bottom(t)}%` }} />)}
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible">
+            <defs>
+              <linearGradient id="retention-fill" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0" stopColor="var(--line)" stopOpacity={0.32} />
+                <stop offset="1" stopColor="var(--line)" stopOpacity={0} />
+              </linearGradient>
+            </defs>
+            <polygon fill="url(#retention-fill)" points={`${left(0)},100 ${line} ${left(points.length - 1)},100`} />
+            <polyline points={line} fill="none" stroke="var(--line)" strokeOpacity={0.16} strokeWidth={9} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
             <polyline
-              points={points.map((p, i) => `${left(i)},${100 - bottom(p.best)}`).join(' ')}
+              points={line}
               fill="none" stroke="var(--line)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round"
               vectorEffect="non-scaling-stroke"
             />

@@ -51,7 +51,7 @@ export const PRACTICES: Practice[] = [
       'Медленно выдохни ртом, пока лёгкие не опустеют.',
     ],
     feel: 'Плечи опускаются сами, внутри становится просторнее. Часто хватает нескольких повторов.',
-    plan: minutes(3),
+    plan: { type: 'minutes', options: [1, 3, 5, 10], initial: 3 },
     program: [
       {
         phases: [

@@ -5,6 +5,9 @@ import { audio } from './audio/AudioEngine'
 import { Background } from './components/Background'
 import { Nav } from './components/Nav'
 import { useReducedMotionSetting } from './lib/motion'
+import { CourseScreen } from './features/CourseScreen'
+import { Courses } from './features/Courses'
+import { HoldTest } from './features/HoldTest'
 import { Builder } from './screens/Builder'
 import { Details } from './screens/Details'
 import { Home } from './screens/Home'
@@ -19,7 +22,7 @@ export function App() {
   const location = useLocation()
   const inSession = location.pathname.startsWith('/session/')
   // На экране практики внизу стоит «Начать», вкладки там только мешают.
-  const inDetails = location.pathname.startsWith('/practice/')
+  const inDetails = /^\/(practice|course|test)(\/|$)/.test(location.pathname)
   useAppearance()
 
   return (
@@ -51,6 +54,9 @@ export function App() {
           <Route path="/session/:id" element={<Session />} />
           <Route path="/create" element={<Builder />} />
           <Route path="/create/:id" element={<Builder />} />
+          <Route path="/courses" element={<Courses />} />
+          <Route path="/course/:id" element={<CourseScreen />} />
+          <Route path="/test" element={<HoldTest />} />
           <Route path="/stats" element={<Stats />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<NotFound />} />
