@@ -162,6 +162,8 @@
     background: var(--glass-fill); color: var(--text-primary); font-weight: 550; font-size: 0.9375rem;
     transition: background-color 0.32s, color 0.32s, border-color 0.32s;
   }
+  /* Липкие фильтры: под ними проезжают обложки, фон почти плотный. */
+  .chip.bar:not([aria-pressed='true']) { background: color-mix(in srgb, var(--bar-fill), var(--surface-solid) 60%); }
   .chip[aria-pressed='true'], label:has(:checked) > .chip {
     background: var(--button-fill); color: var(--button-text); border-color: transparent;
   }
