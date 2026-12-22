@@ -18,7 +18,7 @@ export function MoodHistory({ sessions }: { sessions: SessionRecord[] }) {
       <ul>
         {(all ? rated : rated.slice(0, FIRST)).map((s) => (
           <li key={s.id} className="flex gap-4 border-edge py-3.5 not-first:border-t">
-            <span data-phase="inhale" aria-hidden className="grid size-10 flex-none place-items-center">
+            <span aria-hidden className="grid size-10 flex-none place-items-center">
               {s.mood && (
                 <i
                   className="rounded-full"

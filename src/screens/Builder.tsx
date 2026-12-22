@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { BreathLine } from '../components/BreathLine'
+import { LiveOrb } from '../components/LiveOrb'
 import { Screen } from '../components/Screen'
 import { EffectCard } from '../features/EffectCard'
 import type { Rhythm } from '../lib/effect'
@@ -48,17 +48,17 @@ export function Builder() {
   return (
     <Screen title={existing ? 'Изменить практику' : 'Создать практику'}>
       <form
-        data-category="relax" className="grid gap-x-20 lg:grid-cols-[5fr_6fr]"
+        data-category="custom" className="grid gap-x-20 lg:grid-cols-[5fr_6fr]"
         onSubmit={(e) => { e.preventDefault(); save() }}
       >
-        <div className="pt-4 lg:sticky lg:top-32 lg:self-start lg:pt-6">
-          <div className="window glass relative isolate overflow-hidden rounded-panel px-6 pt-7 md:px-8 md:pt-9">
-            <span aria-hidden className="atmos -z-10" />
-            <h1 className="cover-title">{existing ? 'Изменить практику' : 'Своя практика'}</h1>
-            <p className="mt-3 text-secondary">Собери ритм под себя.</p>
-            <BreathLine phases={phases} dot bleed className="-mx-6 mt-8 h-28 md:-mx-8" />
+        <div className="pt-4 lg:self-start lg:pt-6">
+          <h1 className="cover-title">{existing ? 'Изменить практику' : 'Своя практика'}</h1>
+          <p className="mt-4 text-[17px]">Собери ритм под себя.</p>
+          {/* Кольца строятся из секунд: меняешь фазу, и колодец перестраивается. */}
+          <div className="pointer-events-none mx-auto my-16 w-fit [--d:min(46vw,190px)] lg:my-20 lg:[--d:240px]">
+            <LiveOrb phases={phases} mood="custom" rhythm quiet={1.4} shade={0.5} />
           </div>
-          <p role="status" className="num mt-5 text-secondary">Вся практика: {clock(total)}</p>
+          <p role="status" className="num text-secondary">Вся практика: {clock(total)}</p>
           <div className="mt-6 hidden lg:block"><EffectCard rhythm={rhythm} onTune={tune} /></div>
         </div>
 

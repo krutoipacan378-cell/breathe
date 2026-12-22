@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { audio } from '../audio/AudioEngine'
 import { BreathLine, glyphOf } from '../components/BreathLine'
 import { Icon } from '../components/Icon'
+import { Ambient } from '../components/Orb'
 import { SafetyDialog } from '../components/SafetyDialog'
 import { Screen } from '../components/Screen'
 import { findCourse } from '../data/courses'
@@ -36,6 +37,7 @@ export function CourseScreen() {
   return (
     <Screen title={course.title} still>
       <div data-category={course.category}>
+        <Ambient mood={course.category} />
         <div className="-mx-3">
           <button type="button" className="icon-btn" aria-label="Назад" onClick={back}><Icon name="back" /></button>
         </div>

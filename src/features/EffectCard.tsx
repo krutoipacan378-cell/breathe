@@ -113,7 +113,7 @@ export function EffectCard({ rhythm, onTune }: Props) {
       <p className="mt-5 flex items-center gap-2.5 text-[15px]">
         <i aria-hidden className="size-2.5 rounded-full" style={{ background: COMFORT_COLOR[effect.comfortLevel] }} />
         <span>{COMFORT_LABEL[effect.comfortLevel]}</span>
-        <span className="num text-muted">· {breathsPerMinute(effect.rate)}</span>
+        <span className="num ml-auto text-muted">{breathsPerMinute(effect.rate)}</span>
       </p>
 
       <ul className="mt-4 grid gap-2 text-[15px] text-secondary">

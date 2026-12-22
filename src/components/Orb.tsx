@@ -1,18 +1,10 @@
-import { memo, useEffect, useRef, useState, type Ref } from 'react'
+import { memo, useEffect, useRef, type Ref } from 'react'
 import type { Nostril, PhaseKind } from '../engine/types'
-import { readPointer } from '../gl/pointer'
-import { CLOUD, ORB_EXTENT, SPHERE } from '../gl/shaders'
-import { createGovernor, createSurface, tokenColor } from '../gl/surface'
-import { useReducedMotionSetting } from '../lib/motion'
+import { AMBIENT, placeLight, type LightSpot } from '../gl/stage'
+import { RINGS, ramp, toCss, type Mood } from '../lib/light'
+import { settingsStore } from '../store/settings'
 
-const KINDS: PhaseKind[] = ['inhale', 'holdFull', 'exhale', 'holdEmpty']
-const TOKENS: Record<PhaseKind, string> = { inhale: 'inhale', holdFull: 'hold-full', exhale: 'exhale', holdEmpty: 'hold-empty' }
-const LEAN = { left: { shift: '-18%', core: '34%', x: -1 }, right: { shift: '18%', core: '66%', x: 1 } }
-const CENTER = { shift: '0%', core: '50%', x: 0 }
-/** Ткань внутри движется медленно, ей хватает 30 кадров. Размер орба меняется на полной частоте. */
-const FRAME = 31
-
-export type OrbVariant = 'sphere' | 'cloud'
+const LEAN = { left: -1, right: 1 }
 
 export const orbScale = (level: number) => 0.56 + 0.44 * level
 
@@ -31,148 +23,56 @@ interface Props {
   nostril?: Nostril
   /** Контейнер, размер которого меняет движок сессии. */
   scaleRef?: Ref<HTMLDivElement>
-  /** 'cloud' превращает сферу в облако ваты. */
-  variant?: OrbVariant
+  mood?: Mood
+  /** Радиусы колец относительно ядра: см. ringsOf. */
+  rings?: number[]
+  quiet?: number
+  shade?: number
 }
 
-export const Orb = memo(function Orb({ kind, fade = 0.9, nostril, scaleRef, variant = 'sphere' }: Props) {
-  const lean = nostril ? LEAN[nostril] : CENTER
-  // Смена фазы расходится от орба мягкой волной света (видна только в сессии).
-  const [wave, setWave] = useState({ kind, count: 0 })
-  if (wave.kind !== kind) setWave({ kind, count: wave.count + 1 })
+/**
+ * Орб — ядро общего колодца света. Сам он ничего не рисует: отмечает место и размер,
+ * а свет вокруг рисует фон. Без WebGL виден простой орб на CSS.
+ */
+export const Orb = memo(function Orb({
+  kind, fade = 0.9, nostril, scaleRef, mood = 'dusk', rings = RINGS, quiet = 0, shade = 0,
+}: Props) {
+  const box = useRef<HTMLDivElement>(null)
+  const [core, , mid, glow] = ramp(mood, 0, settingsStore.use().theme)
+  const spot = useRef<LightSpot>({ ...AMBIENT })
+  // Фон читает эти значения каждый кадр, поэтому хватает обычного объекта.
+  Object.assign(spot.current, {
+    kind, fade, mood, rings, quiet, shade, lean: nostril ? LEAN[nostril] : 0, soft: mood === 'float' ? 1 : 0,
+  })
+
+  useEffect(() => {
+    const el = box.current!
+    const scaler = el.firstElementChild as HTMLElement
+    spot.current.place = () => {
+      const { left, top, width, height } = el.getBoundingClientRect()
+      return width ? { x: left + width / 2, y: top + height / 2, r: width / 2 } : null
+    }
+    spot.current.breath = () => ({
+      scale: parseFloat(scaler.style.transform.slice(6)) || 1,
+      light: scaler.style.opacity ? Number(scaler.style.opacity) : 1,
+    })
+    return placeLight(spot.current)
+  }, [])
+
   return (
-    <div aria-hidden className="orb" data-variant={variant} style={{ '--fade': `${fade}s` } as React.CSSProperties}>
-      {/* Корона одна на орб и не масштабируется с дыханием: дешевле и спокойнее. */}
-      <div data-phase={kind} className="orb-corona is-back" />
-      <div data-phase={kind} className="orb-corona" />
+    <div ref={box} aria-hidden className="orb" style={{ '--fade': `${fade}s`, '--core': toCss(core!), '--mid': toCss(mid!), '--glow': toCss(glow!) } as React.CSSProperties}>
       <div ref={scaleRef} className="orb-scale" style={{ transform: `scale(${orbScale(0)})` }}>
-        {KINDS.map((k) => (
-          <div key={k} data-phase={k} data-on={k === kind} className="orb-layer">
-            <div className="orb-halo" />
-            {/* Запасной орб на CSS: виден, только если нет WebGL. */}
-            <div className="orb-body" style={{ '--cx': lean.core } as React.CSSProperties}>
-              <div className="orb-lean" style={{ transform: `translateX(${lean.shift})` }}>
-                <div className="orb-light" />
-              </div>
-            </div>
-            <div className="orb-rim" />
-          </div>
-        ))}
-        <div data-phase={kind} className="orb-chroma" />
-        {wave.count > 0 && <span key={wave.count} aria-hidden data-phase={kind} className="orb-ripple" />}
-        <Matter key={variant} kind={kind} fade={fade} lean={lean.x} variant={variant} />
+        <div data-phase={kind} className="orb-body" />
       </div>
     </div>
   )
 })
 
-type Palette = number[][]
-
-/** Живая поверхность орба. Холст лежит внутри масштабируемого слоя и сам размер не считает. */
-function Matter({ kind, fade, lean, variant }: { kind: PhaseKind; fade: number; lean: number; variant: OrbVariant }) {
-  const host = useRef<HTMLDivElement>(null)
-  const props = useRef({ kind, fade, lean })
-  const repaint = useRef<() => void>(undefined)
-  const reduced = useReducedMotionSetting()
-
-  useEffect(() => {
-    props.current = { kind, fade, lean }
-    repaint.current?.()
-  }, [kind, fade, lean])
-
-  useEffect(() => {
-    const box = host.current!
-    const root = document.documentElement
-    const orb = box.closest<HTMLElement>('.orb')!
-    const scaler = box.parentElement!
-    const surface = createSurface(box, variant === 'cloud' ? CLOUD : SPHERE, () => delete orb.dataset.gl)
-    if (!surface) return
-    orb.dataset.gl = ''
-
-    const dawn = () => (root.dataset.theme === 'dawn' ? 1 : 0)
-    const readPalettes = () => {
-      const styles = getComputedStyle(root)
-      const palette = (k: PhaseKind): Palette =>
-        ['core', 'mid', 'glow'].map((part) => tokenColor(styles, `--orb-${TOKENS[k]}-${part}`))
-      return { inhale: palette('inhale'), holdFull: palette('holdFull'), exhale: palette('exhale'), holdEmpty: palette('holdEmpty') }
-    }
-    let palettes = readPalettes()
-
-    let quality = variant === 'cloud' ? 0.8 : Math.min(1.5, window.devicePixelRatio)
-    const resize = () => {
-      const size = Math.min(900, orb.clientWidth * ORB_EXTENT * quality)
-      surface.resize(size, size)
-    }
-    const govern = createGovernor(() => {
-      if (quality <= 0.5) return
-      quality *= 0.75
-      resize()
-    })
-
-    let shown = props.current.kind
-    let current = palettes[shown]
-    let from = current
-    let changed = -1e9
-    let tilt = props.current.lean
-    let visible = true
-    const begin = performance.now() - 24_000
-
-    const draw = (now: number) => {
-      const next = props.current
-      if (next.kind !== shown) {
-        shown = next.kind
-        from = current
-        changed = now
-      }
-      const p = reduced ? 1 : Math.min(1, (now - changed) / (next.fade * 1000))
-      const e = p * p * (3 - 2 * p)
-      current = palettes[shown].map((color, i) => color.map((c, j) => from[i]![j]! + (c - from[i]![j]!) * e))
-      tilt += (next.lean - tilt) * (reduced ? 1 : 0.035)
-      const look = readPointer()
-      const scale = parseFloat(scaler.style.transform.slice(6)) || 1
-      surface.draw({
-        uT: reduced ? 24 : (now - begin) / 1000,
-        uCore: current[0]!, uMid: current[1]!, uGlow: current[2]!,
-        uLean: tilt, uDawn: dawn(), uPoint: reduced ? [0, 0] : [look.x, look.y],
-        uLevel: Math.min(1, Math.max(0, (scale - 0.56) / 0.44)),
-        uPixel: (2 * ORB_EXTENT) / surface.canvas.width,
-      })
-    }
-    const still = () => draw(performance.now())
-
-    let raf = 0
-    let last = 0
-    let previous = performance.now()
-    const loop = (now: number) => {
-      raf = requestAnimationFrame(loop)
-      govern(now - previous)
-      previous = now
-      if (!visible || now - last < FRAME) return
-      last = now
-      draw(now)
-    }
-
-    resize()
-    still()
-    if (reduced) repaint.current = still
-    else raf = requestAnimationFrame(loop)
-
-    const sizes = new ResizeObserver(() => { resize(); still() })
-    sizes.observe(orb)
-    const view = new IntersectionObserver(([entry]) => { visible = entry!.isIntersecting })
-    view.observe(box)
-    const theme = new MutationObserver(() => { palettes = readPalettes(); changed = -1e9; still() })
-    theme.observe(root, { attributeFilter: ['data-theme'] })
-    return () => {
-      cancelAnimationFrame(raf)
-      repaint.current = undefined
-      sizes.disconnect()
-      view.disconnect()
-      theme.disconnect()
-      surface.destroy()
-      delete orb.dataset.gl
-    }
-  }, [reduced, variant])
-
-  return <div ref={host} className="orb-matter" />
+/** Экран без орба: свет стоит за верхним краем, в цвете раздела. */
+export function Ambient({ mood = 'dusk', quiet = AMBIENT.quiet }: { mood?: Mood; quiet?: number }) {
+  const spot = useRef<LightSpot>({ ...AMBIENT })
+  // Облачные цвета светлее остальных: под текстом их гасим сильнее.
+  Object.assign(spot.current, { mood, quiet: mood === 'float' ? quiet + 0.55 : quiet, soft: mood === 'float' ? 0.6 : 0 })
+  useEffect(() => placeLight(spot.current), [])
+  return null
 }

@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { FEELINGS } from '../data/feelings'
+import { Ambient } from '../components/Orb'
+import type { Mood } from '../lib/light'
 import { clock, duration } from '../lib/format'
 import { rateSession, type SessionRecord } from '../store/progress'
 
-export function Feeling({ record, onDone }: { record: SessionRecord; onDone: () => void }) {
-  const [mood, setMood] = useState<number>()
+export function Feeling({ record, mood, onDone }: { record: SessionRecord; mood: Mood; onDone: () => void }) {
+  const [feeling, setFeeling] = useState<number>()
   const [note, setNote] = useState('')
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => heading.current?.focus(), [])
 
   const save = () => {
-    rateSession(record.id, mood, note)
+    rateSession(record.id, feeling, note)
     onDone()
   }
 
@@ -19,7 +21,7 @@ export function Feeling({ record, onDone }: { record: SessionRecord; onDone: () 
       className="intro mx-auto flex min-h-dvh w-full max-w-[520px] flex-col justify-center px-5 py-10"
       onSubmit={(e) => { e.preventDefault(); save() }}
     >
-      <div aria-hidden className="bloom" />
+      <Ambient mood={mood} quiet={0.62} />
       <p className="intro-rise num text-secondary" style={{ '--i': 6 } as React.CSSProperties}>
         {record.completed ? 'Готово. Побудь так ещё немного.' : 'Хорошего понемногу.'} {record.title}, {duration(record.seconds)}.
       </p>
@@ -42,11 +44,11 @@ export function Feeling({ record, onDone }: { record: SessionRecord; onDone: () 
           {FEELINGS.map(({ value, label }) => (
             <label key={value} className="group flex flex-col items-center gap-2.5 rounded-card py-2 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[var(--focus-ring)]">
               <input
-                type="radio" name="mood" className="sr-only" value={value} checked={mood === value}
-                aria-label={`${value} из 5, ${label}`} onChange={() => setMood(value)}
+                type="radio" name="mood" className="sr-only" value={value} checked={feeling === value}
+                aria-label={`${value} из 5, ${label}`} onChange={() => setFeeling(value)}
               />
               <span
-                data-phase="inhale" aria-hidden
+                aria-hidden
                 className="mood-orb relative grid size-14 place-items-center rounded-full border border-control group-has-checked:border-transparent"
               >
                 <span

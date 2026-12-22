@@ -1,112 +1,33 @@
-/* Куда наклонён свет: в Нади Шодхане он уходит к открытой ноздре. */
-@property --cx { syntax: '<percentage>'; inherits: true; initial-value: 50%; }
-
-/* Орб: четыре палитры фаз лежат стопкой, видна одна. Анимируются только transform и opacity. */
+/* Орб отмечает место ядра, рисует его колодец света. */
 .orb { position: relative; width: var(--d); height: var(--d); border-radius: 50%; --fade: 0.9s; }
 .orb-scale { position: absolute; inset: 0; }
-.orb-layer { position: absolute; inset: 0; opacity: 0; transition: opacity var(--fade) ease-in-out; }
-.orb-layer[data-on='true'] { opacity: 1; }
-.orb-halo {
-  position: absolute; inset: -62%; border-radius: 50%; opacity: var(--halo-alpha);
-  background: radial-gradient(closest-side, var(--glow) 0%, color-mix(in srgb, var(--glow) 46%, transparent) 42%, color-mix(in srgb, var(--glow) 13%, transparent) 70%, transparent 100%);
-}
-.orb-body {
-  transition: --cx 1.2s ease-in-out;
-  position: absolute; inset: 0; border-radius: 50%; overflow: hidden; opacity: 0.94;
-  background:
-    radial-gradient(circle at 50% 112%, color-mix(in srgb, var(--glow) 70%, transparent) 0%, transparent 52%),
-    radial-gradient(circle at var(--cx) 40%, var(--core) 0%, var(--mid) 46%, color-mix(in oklab, var(--mid) 55%, var(--glow)) 74%, var(--glow) 100%);
-}
-.orb-light {
-  position: absolute; inset: 12%; border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--core) 78%, transparent), transparent 65%);
-  animation: orb-drift 17s ease-in-out infinite;
-}
-.orb-rim {
-  position: absolute; inset: 0; border-radius: 50%;
-  background: radial-gradient(closest-side, transparent 92%, var(--orb-rim) 98.5%, transparent 100%);
-  opacity: 0.75; mask-image: linear-gradient(#000, rgb(0 0 0 / 0.12) 60%);
-}
-/* Живая поверхность на WebGL. Поле вокруг орба нужно дымке и клочьям облака. */
-.orb-matter { position: absolute; inset: -35%; }
-.orb-matter canvas { display: block; width: 100%; height: 100%; }
-.orb[data-gl] :is(.orb-body, .orb-rim) { display: none; }
+/* Запасной орб: те же кольца, но без движения внутри. */
+.orb-body { position: absolute; inset: -70%; border-radius: 50%; transition: filter var(--fade);
+  background: radial-gradient(closest-side, var(--core) 0, color-mix(in oklab, var(--core) 66%, var(--mid)) 41%, var(--mid) 41.6%, color-mix(in oklab, var(--mid) 60%, var(--glow)) 60%,
+    color-mix(in oklab, var(--glow) 80%, transparent) 60.6%, color-mix(in oklab, var(--glow) 34%, transparent) 80%, color-mix(in oklab, var(--glow) 26%, transparent) 80.6%, transparent); }
+.orb-body[data-phase='exhale'] { filter: hue-rotate(-18deg); }
+.orb-body[data-phase='holdEmpty'] { filter: hue-rotate(-18deg) brightness(0.8); }
+:root[data-gl] .orb-body { display: none; }
 
-/* Облако без WebGL: та же сфера с тающим краем. */
-.orb[data-variant='cloud'] .orb-rim { display: none; }
-.orb[data-variant='cloud'] .orb-body { inset: -8%; mask-image: radial-gradient(closest-side, #000 42%, transparent);
-  background: radial-gradient(circle at 34% 40%, var(--core), transparent 34%), radial-gradient(circle at 66% 36%, var(--core), transparent 30%),
-    radial-gradient(circle at 52% 64%, var(--core), transparent 40%), var(--mid); }
-.orb[data-variant='cloud'] .orb-halo { inset: -80%; opacity: calc(var(--halo-alpha) * 0.7); }
+/* Кольцо цикла: тонкая риска на стенке колодца. */
+.ring-track { stroke-width: 0.7; stroke: var(--text-primary); stroke-opacity: 0.3; }
+/* Тёмная подложка: риску видно и на светлом кольце, и на глубоком. */
+.ring-shadow { stroke-width: 3.4; stroke: var(--ink); stroke-opacity: 0.26; }
+.ring-line { stroke-width: 1.5; stroke: var(--text-primary); }
+.ring-bead { fill: var(--text-primary); }
 
-/* Волна на смене фазы: только в сессии. */
-.orb-ripple { display: none; position: absolute; inset: -2%; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(closest-side, transparent 80%, color-mix(in srgb, var(--mid) 55%, transparent) 93%, transparent);
-  opacity: 0; animation: orb-ripple 2.2s cubic-bezier(0.22, 0.8, 0.24, 1); }
-.session .orb-ripple { display: block; }
-@keyframes orb-ripple { 0% { opacity: 0.85; transform: scale(0.96); } 100% { opacity: 0; transform: scale(1.55); } }
-
-/* Кольцо цикла */
-.ring-track { stroke-width: 0.9; stroke-opacity: 0.45; }
-.ring-haze { stroke-width: 5; stroke-opacity: 0.1; }
-.ring-line { stroke-width: 1.3; }
-[data-category='float'] .ring-track { stroke-width: 7; stroke-opacity: 0.07; }
-[data-category='float'] .ring-haze { stroke-width: 11; stroke-opacity: 0.09; stroke-linecap: round; }
-[data-category='float'] .ring-line { stroke-width: 4.5; stroke-opacity: 0.17; stroke-linecap: round; }
-[data-category='float'] .ring-bead { r: 14px; opacity: 0.7; }
-
-[data-phase='inhale'] { --core: var(--orb-inhale-core); --mid: var(--orb-inhale-mid); --glow: var(--orb-inhale-glow); }
-[data-phase='holdFull'] { --core: var(--orb-hold-full-core); --mid: var(--orb-hold-full-mid); --glow: var(--orb-hold-full-glow); }
-[data-phase='exhale'] { --core: var(--orb-exhale-core); --mid: var(--orb-exhale-mid); --glow: var(--orb-exhale-glow); }
-[data-phase='holdEmpty'] { --core: var(--orb-hold-empty-core); --mid: var(--orb-hold-empty-mid); --glow: var(--orb-hold-empty-glow); }
-
-.orb-lean { position: absolute; inset: 0; transition: transform 1.2s ease-in-out; }
-@keyframes orb-drift {
-  0%, 100% { transform: translate3d(-9%, -7%, 0) scale(1); }
-  33% { transform: translate3d(10%, -3%, 0) scale(1.1); }
-  66% { transform: translate3d(-2%, 10%, 0) scale(0.94); }
-}
-
-.session { --d: min(62vw, 38svh, 340px); }
-@media (orientation: portrait) and (max-height: 700px) { .session { --d: min(54vw, 30svh); } }
-@media (orientation: landscape) and (max-height: 520px) { .session { --d: min(40vw, 56svh); } }
+.session { --d: min(66vw, 38svh, 380px); }
+@media (orientation: portrait) and (max-height: 700px) { .session { --d: min(56vw, 32svh); } }
+@media (orientation: landscape) and (max-height: 520px) { .session { --d: min(40vw, 58svh); } }
 .session-chrome { transition: opacity 0.9s ease; }
 .session-chrome[data-idle='true']:not(:has(:focus-visible), :hover) { opacity: 0; }
 @media (prefers-contrast: more) { .session-chrome[data-idle='true'] { opacity: 0.7 !important; } }
 [data-motion='reduced'] .session-chrome[data-idle='true'] { opacity: 0.7 !important; }
-
-.digit { display: inline-block; width: 0.64em; text-align: center; }
-.digit-sep { display: inline-block; width: 0.3em; text-align: center; }
+/* Счёт живёт внутри света: тёмная цифра на ярком ядре. */
+.core-count { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; color: var(--ink);
+  font: 400 calc(var(--d) * 0.27)/1 var(--font-display); font-variant-numeric: lining-nums tabular-nums; letter-spacing: -0.02em; }
+.core-count[data-long='true'] { font-size: calc(var(--d) * 0.2); }
+.phase-name { font: 400 clamp(3.75rem, 2.4rem + 6.4vw, 7.5rem)/0.95 var(--font-display); letter-spacing: -0.035em; }
 
 /* Линия практики растворяется справа. */
 .breath-line { mask-image: linear-gradient(90deg, #000 84%, transparent); }
-
-/* Версия 4. Корона: мягкие лучи от края орба, медленно поворачиваются. Только на главной и в сессии. */
-.orb-corona { display: none; position: absolute; inset: -105%; border-radius: 50%; pointer-events: none; opacity: 0.42;
-  background: conic-gradient(from 10deg,
-    color-mix(in srgb, var(--core) 80%, transparent) 0deg, transparent 13deg, color-mix(in srgb, var(--mid) 70%, transparent) 27deg, transparent 41deg,
-    transparent 58deg, color-mix(in srgb, var(--core) 70%, transparent) 66deg, transparent 84deg, color-mix(in srgb, var(--mid) 60%, transparent) 101deg, transparent 112deg,
-    color-mix(in srgb, var(--core) 75%, transparent) 139deg, transparent 151deg, transparent 172deg, color-mix(in srgb, var(--mid) 70%, transparent) 190deg, transparent 206deg,
-    color-mix(in srgb, var(--core) 65%, transparent) 228deg, transparent 241deg, color-mix(in srgb, var(--mid) 62%, transparent) 262deg, transparent 280deg,
-    transparent 300deg, color-mix(in srgb, var(--core) 78%, transparent) 318deg, transparent 333deg, color-mix(in srgb, var(--core) 80%, transparent) 360deg);
-  -webkit-mask-image: radial-gradient(closest-side, transparent 42%, #000 47%, rgb(0 0 0 / 0.25) 66%, transparent 92%);
-  mask-image: radial-gradient(closest-side, transparent 42%, #000 47%, rgb(0 0 0 / 0.25) 66%, transparent 92%);
-  animation: corona-turn 180s linear infinite; will-change: transform; }
-.orb-corona.is-back { animation-direction: reverse; animation-duration: 260s; opacity: 0.26; inset: -140%; }
-@keyframes corona-turn { to { transform: rotate(1turn); } }
-/* Хроматическая кайма: свет на краю чуть расслаивается, как в линзе. */
-.orb-chroma { display: none; position: absolute; inset: -2.5%; border-radius: 50%; pointer-events: none; opacity: 0.55;
-  background:
-    radial-gradient(closest-side at 47% 50%, transparent 93%, rgb(90 220 255 / 0.55) 97%, transparent 100%),
-    radial-gradient(closest-side at 53% 50%, transparent 93%, rgb(255 120 220 / 0.45) 97%, transparent 100%); }
-:is(.session, .hero-orb) :is(.orb-corona, .orb-chroma) { display: block; }
-/* На главной орб стоит рядом с текстом: дальняя корона только в сессии. */
-.hero-orb .orb-corona.is-back { display: none; }
-.hero-orb .orb-corona { opacity: 0.45; inset: -80%; }
-.orb[data-variant='cloud'] :is(.orb-corona, .orb-chroma) { display: none !important; }
-[data-theme='dawn'] .orb-chroma { opacity: 0.35; }
-
-/* Сессия: подпись фазы дышит вместе с орбом (--breath ставит фон). */
-.session p.font-display { transform: scale(calc(0.95 + var(--breath, 0.5) * 0.07));
-  text-shadow: 0 0 calc(8px + var(--breath, 0.5) * 26px) color-mix(in srgb, var(--line) 55%, transparent); }
-[data-motion='reduced'] .session p.font-display { transform: none; }

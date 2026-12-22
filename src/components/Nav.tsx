@@ -18,24 +18,24 @@ export function Nav() {
     <div aria-hidden className="nav-fade pointer-events-none fixed inset-x-0 bottom-0 z-[19] h-28 flat:h-20 lg:hidden" />
     <nav
       aria-label="Разделы"
-      className="glass glass-blur fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-20 rounded-panel lg:inset-x-0 lg:bottom-auto lg:top-5 lg:mx-auto lg:w-[1120px]"
+      className="bar fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-20 rounded-full lg:inset-x-0 lg:bottom-auto lg:top-5 lg:mx-auto lg:w-fit"
     >
-      <ul className="flex items-center p-1.5 lg:gap-1 lg:pl-7">
-        <li className="mr-auto hidden font-display text-[26px] leading-none lg:block" aria-hidden>Breathe</li>
+      <ul className="flex items-center p-1.5 lg:gap-0.5">
+        <li className="hidden pb-1 pl-5 pr-6 font-display text-[26px] leading-none tracking-[-0.02em] lg:block" aria-hidden>Breathe</li>
         {LINKS.map(({ to, label, icon }) => (
           <li key={to} className="flex-1 lg:flex-none">
             <NavLink
               to={to} end={to === '/'}
               className={({ isActive }) =>
-                `small relative isolate flex min-h-[54px] flex-col items-center justify-center gap-1 flat:min-h-11 flat:flex-row flat:gap-2 rounded-3xl transition-colors duration-300 lg:min-h-11 lg:px-5 lg:text-[15px] ${
-                  isActive ? 'text-primary' : 'text-secondary hover:text-primary'
+                `small max-[350px]:!text-[12px] max-[350px]:tracking-[-0.035em] relative isolate flex min-h-[54px] flex-col items-center justify-center gap-1 flat:min-h-11 flat:flex-row flat:gap-2 rounded-full transition-colors duration-300 lg:min-h-11 lg:px-5 lg:text-[15px] ${
+                  isActive ? 'text-[var(--button-text)]' : 'text-secondary hover:text-primary'
                 }`}
             >
               {({ isActive }) => (
                 <>
                   {isActive && (
                     <motion.span
-                      layoutId="nav-pill" aria-hidden className="nav-pill absolute inset-0 -z-10 rounded-3xl"
+                      layoutId="nav-pill" aria-hidden className="nav-pill absolute inset-0 -z-10 rounded-full"
                       transition={{ duration: reduced ? 0 : 0.6, ease: EASE.settle }}
                     />
                   )}

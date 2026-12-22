@@ -44,8 +44,8 @@ console.log('после курса:', await page.evaluate(() => location.hash + 
 
 await page.evaluate(() => { location.hash = '/test' }); await wait(1200)
 await click('Начать'); await wait(500)
-await click('Я уже спокоен'); await wait(2600)
-await click('Захотелось вдохнуть'); await wait(900)
+await click('Сразу к задержке'); await wait(2600)
+await click('Захотелось вдохнуть'); await wait(2000)
 await page.screenshot({ path: '.shots/f-test.png' })
 console.log('тест:', await text(), await page.evaluate(() => localStorage['breathe:progress'].match(/"holds".*/)[0]))
 

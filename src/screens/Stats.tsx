@@ -27,24 +27,22 @@ export function Stats() {
     <Screen title="Статистика">
       <header className="relative pt-4 lg:pt-6">
         {streak > 0 ? (
-          <h1 className="flex items-end gap-4" aria-label={`${streak} ${daysWord(streak)} подряд`}>
-            <span aria-hidden className="stat-hero relative isolate">
-              <span className="stat-hero-glow">{streak}</span>{streak}
-            </span>
+          <h1 className="flex items-end gap-4 lg:gap-8" aria-label={`${streak} ${daysWord(streak)} подряд`}>
+            <span aria-hidden className="stat-hero">{streak}</span>
             <span aria-hidden className="greeting pb-[0.32em] leading-none">{daysWord(streak)}<br />подряд</span>
           </h1>
-        ) : <h1 className="greeting">Продолжим?</h1>}
+        ) : <h1 className="cover-title">Продолжим?</h1>}
       </header>
 
-      <dl className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
-        <Figure label="Всего" value={duration(totalSeconds(sessions))} category="relax" />
-        <Figure label={plural(sessions.length, 'сессия', 'сессии', 'сессий')} value={String(sessions.length)} category="sleep" />
+      <dl className="mt-14 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3">
+        <Figure label="Всего" value={duration(totalSeconds(sessions))} wide />
+        <Figure label={plural(sessions.length, 'сессия', 'сессии', 'сессий')} value={String(sessions.length)} />
         {retentions.length > 0 && (
-          <Figure label="Рекорд задержки" value={clock(Math.max(...retentions.map((r) => r.best)))} category="energy" />
+          <Figure label="Рекорд задержки" value={clock(Math.max(...retentions.map((r) => r.best)))} />
         )}
       </dl>
 
-      <div className="mt-10 grid gap-x-16 gap-y-12 lg:grid-cols-2">
+      <div className="mt-16 grid gap-x-16 gap-y-16 lg:grid-cols-2">
         <Panel title="Календарь" wide><Heatmap sessions={sessions} /></Panel>
         <Panel title="Задержки в Виме Хофе">
           {retentions.length > 0 ? <RetentionChart points={retentions} /> : (
@@ -60,17 +58,16 @@ export function Stats() {
 }
 
 /** Одно число крупно, подпись мелко. */
-const Figure = ({ label, value, category }: { label: string; value: string; category: string }) => (
-  <div data-category={category} className="glass relative isolate flex min-h-[112px] flex-col-reverse justify-end gap-1 overflow-hidden rounded-card p-4 last:odd:col-span-2 md:p-5 md:last:odd:col-span-1">
-    <span aria-hidden className="atmos -z-10" />
-    <dt className="small text-secondary first-letter:uppercase">{label}</dt>
-    <dd className="num whitespace-nowrap font-display text-[34px] font-normal leading-none md:text-[46px]">{value}</dd>
+const Figure = ({ label, value, wide = false }: { label: string; value: string; wide?: boolean }) => (
+  <div className={`${wide ? 'max-md:col-span-2 ' : ''}flex flex-col-reverse justify-end gap-2`}>
+    <dt className="text-[15px] text-secondary first-letter:uppercase">{label}</dt>
+    <dd className="num whitespace-nowrap font-display text-[44px] leading-none tracking-[-0.03em] md:text-[72px]">{value}</dd>
   </div>
 )
 
 const Panel = ({ title, wide = false, children }: { title: string; wide?: boolean; children: ReactNode }) => (
   <section className={wide ? 'lg:col-span-2' : ''}>
-    <h2 className="heading mb-4">{title}</h2>
+    <h2 className="heading mb-6">{title}</h2>
     {children}
   </section>
 )

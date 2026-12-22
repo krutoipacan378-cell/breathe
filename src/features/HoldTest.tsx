@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Icon } from '../components/Icon'
-import { Orb } from '../components/Orb'
+import { Ambient, Orb } from '../components/Orb'
 import { Screen } from '../components/Screen'
 import { boltLevel } from '../lib/bolt'
 import { clock } from '../lib/format'
@@ -72,13 +72,17 @@ export function HoldTest() {
         <div className="-mx-3">
           <button type="button" className="icon-btn" aria-label="Назад" onClick={back}><Icon name="back" /></button>
         </div>
-        <h1 className="title mt-4">Тест задержки</h1>
+        <h1 className={`title mt-4 transition-opacity duration-500 ${stage === 'settle' || stage === 'hold' ? 'opacity-0' : ''}`}>Тест задержки</h1>
+        {/* Где нет орба, свет уходит вверх, чтобы не лежать под текстом. */}
+        {(stage === 'intro' || stage === 'result') && <Ambient mood="focus" />}
 
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={stage}
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            transition={{ duration: 0.45, ease: EASE.settle }}
+            initial={{ opacity: 0 }}
+            // Итог ждёт, пока свет отойдёт с этого места.
+            animate={{ opacity: 1, transition: { duration: 0.45, ease: EASE.settle, delay: stage === 'result' ? 0.45 : 0 } }}
+            exit={{ opacity: 0, transition: { duration: 0.45, ease: EASE.settle } }}
             className="mt-6"
           >
             {stage === 'intro' && (
@@ -91,7 +95,7 @@ export function HoldTest() {
                     'Нажми, как только почувствуешь первое желание вдохнуть. Это не соревнование на выносливость.',
                   ].map((text, i) => (
                     <li key={text} className="flex gap-4">
-                      <span aria-hidden className="num w-4 flex-none text-accent">{i + 1}</span>
+                      <span aria-hidden className="num w-4 flex-none text-secondary">{i + 1}</span>
                       <span>{text}</span>
                     </li>
                   ))}
@@ -110,11 +114,11 @@ export function HoldTest() {
             {stage === 'settle' && (
               <div className="text-center">
                 <div aria-hidden className="mx-auto grid w-fit place-items-center [--d:min(46vw,220px)]">
-                  <div className="calm-breathe"><Orb kind="inhale" fade={1.6} scaleRef={still(1)} /></div>
+                  <div className="calm-breathe"><Orb kind="inhale" mood="focus" quiet={0.2} shade={1} fade={1.6} scaleRef={still(1)} /></div>
                 </div>
-                <p className="mt-6 text-[17px] text-secondary">Дыши носом как обычно</p>
+                <p className="mt-14 text-[17px]">Дыши носом как обычно</p>
                 <p className="num mt-4 text-[64px] font-[250] leading-none">{Math.max(1, Math.ceil(SETTLE_SECONDS - seconds))}</p>
-                <button type="button" className="btn btn-quiet mt-10" onClick={() => setStage('hold')}>Я уже спокоен</button>
+                <button type="button" className="btn btn-quiet mt-10" onClick={() => setStage('hold')}>Сразу к задержке</button>
               </div>
             )}
 
@@ -123,9 +127,9 @@ export function HoldTest() {
                 {/* Орб замер, вокруг медленно расходится кольцо: время идёт, ничего не происходит. */}
                 <div aria-hidden className="relative mx-auto grid w-fit place-items-center [--d:min(46vw,220px)]">
                   <span className="hold-ring" style={{ transform: `scale(${1 + Math.min(seconds / 60, 1) * 0.42})` }} />
-                  <Orb kind="holdEmpty" fade={1.6} scaleRef={still(0.86)} />
+                  <Orb kind="holdEmpty" mood="focus" quiet={0.2} shade={1} fade={1.6} scaleRef={still(0.86)} />
                 </div>
-                <p role="status" className="mt-6 text-[17px] text-secondary">Обычный выдох, зажми нос и не дыши</p>
+                <p role="status" className="mt-14 text-[17px]">Обычный выдох, зажми нос и не дыши</p>
                 <p className="num mt-4 text-[64px] font-[250] leading-none">{seconds.toFixed(1).replace('.', ',')}</p>
                 <button type="button" className="btn btn-primary mt-10 min-h-16 w-full text-[17px]" onClick={stop}>
                   Захотелось вдохнуть
@@ -135,8 +139,8 @@ export function HoldTest() {
 
             {stage === 'result' && (
               <div>
-                <p className="hold-hero relative isolate w-fit">
-                  <span aria-hidden className="stat-hero-glow">{holdTime(seconds)}</span>{holdTime(seconds)}
+                <p className="hold-hero w-fit">
+                  {holdTime(seconds)}
                 </p>
                 <h2 className="heading mt-4">{level.title}</h2>
                 <p className="mt-2 text-secondary">{level.advice}</p>

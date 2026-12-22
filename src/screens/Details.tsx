@@ -1,14 +1,14 @@
 import { useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { audio } from '../audio/AudioEngine'
-import { BreathLine, glyphOf } from '../components/BreathLine'
+import { glyphOf } from '../components/BreathLine'
 import { FavoriteButton } from '../components/FavoriteButton'
 import { Icon } from '../components/Icon'
+import { LiveOrb } from '../components/LiveOrb'
 import { DIFFICULTY } from '../components/PracticeCard'
 import { RadioChips } from '../components/RadioChips'
 import { SafetyDialog } from '../components/SafetyDialog'
 import { Screen } from '../components/Screen'
-import { CATEGORIES } from '../data/practices'
 import type { Practice } from '../data/types'
 import { plural } from '../lib/format'
 import { isAllowedAmount, needsSafety, practiceLength } from '../lib/practice'
@@ -67,17 +67,13 @@ function PracticeDetails({ practice }: { practice: Practice }) {
         </div>
 
         <div className="grid gap-x-20 lg:mt-6 lg:grid-cols-[5fr_6fr]">
-          <div className="lg:sticky lg:top-32 lg:self-start">
-            {/* Обложка: окно в небо категории, крупный заголовок и линия ритма как горизонт. */}
-            <div data-category={practice.category} className="window glass relative isolate mb-8 mt-3 overflow-hidden rounded-panel px-6 pt-7 md:px-8 md:pt-9">
-              <span aria-hidden className="atmos -z-10" />
-              <p className="small tracking-[0.16em] text-secondary uppercase">
-                {CATEGORIES.find((c) => c.id === practice.category)?.title ?? 'Моя практика'}
-              </p>
-              <h1 className="cover-title mt-3">{practice.title}</h1>
-              <p className="mt-3 max-w-[34ch] text-[17px] text-secondary">{practice.why}</p>
-              <BreathLine phases={glyphOf(practice)} dot bleed className="-mx-6 mt-8 h-28 md:-mx-8" />
+          <div className="lg:self-start">
+            {/* Колодец практики: дышит в её ритме, а по «Начать» перелетает в сессию. */}
+            <div className="pointer-events-none mx-auto mt-2 w-fit [--d:min(56vw,230px)] flat:[--d:36svh] lg:mt-10 lg:[--d:300px]">
+              <LiveOrb phases={glyphOf(practice)} mood={practice.category} rhythm quiet={practice.category === 'float' ? 1.6 : 1.15} shade={0.9} />
             </div>
+            <h1 className="cover-title mt-14 lg:mt-20 flat:max-w-[60%] flat:text-[46px]">{practice.title}</h1>
+            <p className="mb-8 mt-4 max-w-[34ch] text-[18px]">{practice.why}</p>
 
             {plan.type === 'cycles' ? (
               <p className="num text-secondary">
@@ -119,7 +115,7 @@ function PracticeDetails({ practice }: { practice: Practice }) {
               <ol className="grid gap-4">
                 {practice.how.map((text, i) => (
                   <li key={text} className="flex gap-4">
-                    <span aria-hidden className="num w-4 flex-none text-accent">{i + 1}</span>
+                    <span aria-hidden className="num w-4 flex-none">{i + 1}</span>
                     <span className="max-w-[52ch]">{text}</span>
                   </li>
                 ))}

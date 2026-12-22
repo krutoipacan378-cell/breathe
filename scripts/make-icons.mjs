@@ -2,18 +2,23 @@
 import { writeFile } from 'node:fs/promises'
 import sharp from 'sharp'
 
+// Тот же колодец света, что на главной: кольца заката вокруг сердцевины (радиус, цвет у края, цвет внутри).
+const RINGS = [
+  [330, '#2A0A2E', '#4A1040'],
+  [262, '#6E1450', '#A01F52'],
+  [204, '#C42F4C', '#E84A4A'],
+  [154, '#FF6E4A', '#FF9A62'],
+  [104, '#FFE3C4', '#FFF3E2'],
+]
 const orb = (radius) => `
   <defs>
-    <linearGradient id="sky" x1="0.1" y1="0" x2="0.9" y2="1">
-      <stop offset="0" stop-color="#0B1030"/><stop offset=".55" stop-color="#241A58"/><stop offset="1" stop-color="#0E3A49"/>
-    </linearGradient>
-    <radialGradient id="halo"><stop offset="0" stop-color="#2A86C8" stop-opacity=".9"/><stop offset=".6" stop-color="#2A86C8" stop-opacity=".22"/><stop offset="1" stop-color="#2A86C8" stop-opacity="0"/></radialGradient>
-    <radialGradient id="body" cx=".5" cy=".38" r=".68"><stop offset="0" stop-color="#E4FFFA"/><stop offset=".5" stop-color="#58C9CF"/><stop offset="1" stop-color="#2A86C8"/></radialGradient>
+    <clipPath id="tile"><rect width="512" height="512" rx="${radius}"/></clipPath>
+    ${RINGS.map(([, edge, inner], i) => `<radialGradient id="r${i}"><stop offset=".45" stop-color="${inner}"/><stop offset="1" stop-color="${edge}"/></radialGradient>`).join('\n    ')}
   </defs>
-  <rect width="512" height="512" rx="${radius}" fill="url(#sky)"/>
-  <circle cx="256" cy="256" r="230" fill="url(#halo)"/>
-  <circle cx="256" cy="256" r="112" fill="url(#body)"/>
-  <circle cx="256" cy="256" r="152" fill="none" stroke="#EEF0FB" stroke-opacity=".5" stroke-width="5" stroke-linecap="round" stroke-dasharray="560 395" transform="rotate(-90 256 256)"/>`
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="#12050C"/>
+    ${RINGS.map(([r], i) => `<circle cx="256" cy="256" r="${r}" fill="url(#r${i})"/>`).join('\n    ')}
+  </g>`
 const svg = (radius) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">${orb(radius)}</svg>`
 

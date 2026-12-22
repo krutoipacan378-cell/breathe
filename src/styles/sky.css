@@ -1,29 +1,4 @@
-/* Фон: две темы лежат друг на друге и сменяются прозрачностью. */
-.sky { position: fixed; inset: 0; overflow: hidden; opacity: 0; transition: opacity 0.9s ease; background: var(--bg-gradient); }
-.sky[data-active='true'] { opacity: 1; }
-.sky i {
-  position: absolute; width: 130vmax; height: 130vmax; margin: -65vmax; border-radius: 50%;
-  opacity: var(--aurora-alpha); animation: drift-a 46s ease-in-out infinite alternate;
-}
-.sky[data-active='false'] i { animation-play-state: paused; }
-.sky i:nth-child(1) { left: 12%; top: 4%; background: radial-gradient(closest-side, var(--aurora-1), transparent); }
-.sky i:nth-child(2) { left: 96%; top: 42%; background: radial-gradient(closest-side, var(--aurora-2), transparent); animation: drift-b 61s ease-in-out infinite alternate; }
-.sky i:nth-child(3) { left: 14%; top: 100%; background: radial-gradient(closest-side, var(--aurora-3), transparent); animation: drift-c 79s ease-in-out infinite alternate; }
-/* Сияние на WebGL закрывает CSS-небо, когда первый кадр готов. */
-.aurora { position: fixed; inset: -3%; opacity: 0; transition: opacity 1.2s ease; }
-.aurora[data-ready='true'] { opacity: 1; }
-.aurora canvas { display: block; width: 100%; height: 100%; }
-:root:has(.aurora[data-ready='true']) .sky i { display: none; }
-/* Дымка «Улёта» для неба без WebGL. */
-.haze { position: fixed; inset: -10%; opacity: 0; transition: opacity 6s ease;
-  background:
-    radial-gradient(46% 16% at 22% 24%, color-mix(in srgb, var(--mood-float) 30%, transparent), transparent),
-    radial-gradient(58% 18% at 82% 62%, color-mix(in srgb, var(--mood-float) 26%, transparent), transparent),
-    radial-gradient(70% 20% at 34% 92%, color-mix(in srgb, var(--mood-float) 30%, transparent), transparent); }
-:root[data-mood='float'] .aurora:not([data-ready='true']) ~ .haze { opacity: 1; }
-.grain { position: fixed; inset: 0; opacity: 0.035; pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='128' height='128' filter='url(%23n)'/%3E%3C/svg%3E"); }
-
-@keyframes drift-a { from { transform: translate3d(-6%, -4%, 0) scale(0.9, 0.7) rotate(-12deg); } to { transform: translate3d(16%, 10%, 0) scale(1.15, 0.8) rotate(14deg); } }
-@keyframes drift-b { from { transform: translate3d(6%, -12%, 0) scale(0.8, 1) rotate(10deg); } to { transform: translate3d(-18%, 10%, 0) scale(1.1, 0.8) rotate(-16deg); } }
-@keyframes drift-c { from { transform: translate3d(-8%, 4%, 0) scale(1, 0.7) rotate(8deg); } to { transform: translate3d(20%, -12%, 0) scale(0.85, 0.95) rotate(-10deg); } }
+/* Колодец света рисует WebGL (src/gl). Пока его нет или он недоступен, стоит тихий градиент. */
+.well { position: fixed; inset: 0;
+  background: radial-gradient(120% 70% at 50% -10%, color-mix(in oklab, var(--glow) 55%, var(--bg-0)), color-mix(in oklab, var(--glow) 16%, var(--bg-0)) 46%, var(--bg-0) 80%); }
+.well canvas { display: block; width: 100%; height: 100%; }

@@ -1,9 +1,11 @@
 import { useSearchParams } from 'react-router-dom'
 import { Link } from 'react-router-dom'
+import { Ambient } from '../components/Orb'
 import { PracticeCard } from '../components/PracticeCard'
 import { Screen } from '../components/Screen'
 import { CATEGORIES } from '../data/practices'
 import type { Practice } from '../data/types'
+import { isMood } from '../lib/light'
 import { usePractices } from '../store/custom'
 import { progressStore } from '../store/progress'
 
@@ -39,6 +41,7 @@ export function Library() {
 
   return (
     <Screen title="Практики">
+      <Ambient mood={isMood(filter) ? filter : 'dusk'} />
       <h1 className="cover-title pt-4 lg:pt-6">Практики</h1>
       <div
         role="group" aria-label="Категория"
@@ -46,7 +49,7 @@ export function Library() {
       >
         {FILTERS.map(({ id, title }) => (
           <button
-            key={id} type="button" className="chip glass-blur flex-none" aria-pressed={id === filter}
+            key={id} type="button" className="chip bar flex-none" aria-pressed={id === filter}
             onClick={(e) => {
               setParams(id === 'all' ? {} : { filter: id }, { replace: true, preventScrollReset: true })
               e.currentTarget.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' })
@@ -59,8 +62,8 @@ export function Library() {
       <p role="status" className="sr-only">Практик: {count}</p>
 
       {groups.map((group) => (
-        <section key={group.id} data-category={group.id === 'all' || group.id === 'favorites' ? undefined : group.id} className="mt-9 first-of-type:mt-5">
-          {group.title && <h2 className="heading mb-4 flex items-center gap-3"><i aria-hidden className="cat-dot" />{group.title}</h2>}
+        <section key={group.id} data-category={group.id === 'all' || group.id === 'favorites' ? undefined : group.id} className="mt-16 first-of-type:mt-6">
+          {group.title && <h2 className="heading mb-5">{group.title}</h2>}
           {group.items.length > 0 ? <Grid items={group.items} /> : (
             <div className="py-12">
               <p className="max-w-[36ch] text-secondary">{EMPTY[group.id]}</p>
@@ -74,7 +77,15 @@ export function Library() {
 }
 
 const Grid = ({ items }: { items: Practice[] }) => (
-  <ul className="grid gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-3">
-    {items.map((p) => <li key={p.id} className="grid"><PracticeCard practice={p} /></li>)}
+  <ul className={`grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-3 ${items.length % 3 ? 'lg:grid-cols-5' : ''}`}>
+    {items.map((p, i) => {
+      // Ряды без дыр: при нечётном числе первая афиша на телефоне широкая.
+      const lead = i === 0 && items.length % 2 === 1
+      return (
+        <li key={p.id} className={`grid ${lead ? 'col-span-2 lg:col-span-1' : ''}`}>
+          <PracticeCard practice={p} shape={lead ? 'is-wide max-lg:aspect-[16/10]' : items.length % 3 ? '' : 'lg:aspect-[5/4]'} />
+        </li>
+      )
+    })}
   </ul>
 )

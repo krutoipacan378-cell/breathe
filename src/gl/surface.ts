@@ -2,7 +2,7 @@
 export interface Surface {
   canvas: HTMLCanvasElement
   resize: (width: number, height: number) => void
-  draw: (uniforms: Record<string, number | number[]>) => void
+  draw: (uniforms: Record<string, number | number[] | Float32Array>) => void
   destroy: () => void
 }
 
@@ -64,6 +64,8 @@ export function createSurface(host: HTMLElement, fragment: string, onLost: () =>
       for (const [name, value] of Object.entries(uniforms)) {
         if (typeof value === 'number') gl.uniform1f(locate(name), value)
         else if (value.length === 2) gl.uniform2fv(locate(name), value)
+        // Набор радиусов приходит числами, набор цветов — тройками.
+        else if (value.length === 6) gl.uniform1fv(locate(name), value)
         else gl.uniform3fv(locate(name), value)
       }
       gl.drawArrays(gl.TRIANGLES, 0, 3)
@@ -74,14 +76,6 @@ export function createSurface(host: HTMLElement, fragment: string, onLost: () =>
       release()
     },
   }
-}
-
-/** Цвет токена (#RRGGBB) как три числа от 0 до 1. */
-export function tokenColor(styles: CSSStyleDeclaration, name: string): number[] {
-  const raw = styles.getPropertyValue(name).trim().slice(1)
-  // Сборщик сокращает #FFFFFF до #fff.
-  const hex = raw.length === 3 ? [...raw].map((c) => c + c).join('') : raw
-  return [0, 2, 4].map((i) => (parseInt(hex.slice(i, i + 2), 16) || 0) / 255)
 }
 
 /**

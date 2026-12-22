@@ -82,8 +82,8 @@ function ActiveSession({ practice, amount, courseDay }: ActiveProps) {
         >
           {record
             ? night
-              ? <GoodNight onRate={() => setNight(false)} onClose={leave} />
-              : <Feeling record={record} onDone={leave} />
+              ? <GoodNight mood={practice.category} onRate={() => setNight(false)} onClose={leave} />
+              : <Feeling record={record} mood={practice.category} onDone={leave} />
             : <SessionRunner practice={practice} amount={amount} onFinish={onFinish} />}
         </motion.div>
       </AnimatePresence>
