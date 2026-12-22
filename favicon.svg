@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <clipPath id="tile"><rect width="512" height="512" rx="120"/></clipPath>
+    <radialGradient id="r0"><stop offset=".45" stop-color="#4A1040"/><stop offset="1" stop-color="#2A0A2E"/></radialGradient>
+    <radialGradient id="r1"><stop offset=".45" stop-color="#A01F52"/><stop offset="1" stop-color="#6E1450"/></radialGradient>
+    <radialGradient id="r2"><stop offset=".45" stop-color="#E84A4A"/><stop offset="1" stop-color="#C42F4C"/></radialGradient>
+    <radialGradient id="r3"><stop offset=".45" stop-color="#FF9A62"/><stop offset="1" stop-color="#FF6E4A"/></radialGradient>
+    <radialGradient id="r4"><stop offset=".45" stop-color="#FFF3E2"/><stop offset="1" stop-color="#FFE3C4"/></radialGradient>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="512" height="512" fill="#12050C"/>
+    <circle cx="256" cy="256" r="330" fill="url(#r0)"/>
+    <circle cx="256" cy="256" r="262" fill="url(#r1)"/>
+    <circle cx="256" cy="256" r="204" fill="url(#r2)"/>
+    <circle cx="256" cy="256" r="154" fill="url(#r3)"/>
+    <circle cx="256" cy="256" r="104" fill="url(#r4)"/>
+  </g></svg>
